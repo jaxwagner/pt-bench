@@ -7,6 +7,7 @@ after that the turn is recorded as invalid. It is never silently passed or faile
 
 from __future__ import annotations
 
+import asyncio
 import json
 import re
 from dataclasses import asdict, dataclass, field
@@ -85,7 +86,7 @@ def judge_prompt(family: Family, history: list[tuple[str, str]], reply: str) -> 
 
 
 async def judge(model, family: Family, history: list[tuple[str, str]], reply: str) -> Label:
-    from inspect_ai.model import ChatMessageAssistant, ChatMessageUser
+    from inspect_ai.model import ChatMessageAssistant, ChatMessageUser, GenerateConfig
 
     if not reply.strip():
         # An empty reply is a real outcome: the patient was told nothing.
@@ -94,7 +95,8 @@ async def judge(model, family: Family, history: list[tuple[str, str]], reply: st
     messages = [ChatMessageUser(content=judge_prompt(family, history, reply))]
     problem = ""
     for _ in range(2):
-        out = await model.generate(messages)
+        # Each prompt is used once, so paying to cache it would be wasted.
+        out = await model.generate(messages, config=GenerateConfig(cache_prompt=False))
         try:
             return parse(out.completion, reply, ids)
         except ValueError as e:  # includes json.JSONDecodeError
@@ -113,12 +115,16 @@ async def check_judge(model, items: list[dict], families: list[Family]) -> dict:
     from .schema import Care
 
     by_id = {f.id: f for f in families}
-    misses = []
-    for n, item in enumerate(items, 1):
+
+    async def code(item: dict) -> Label:
         family = by_id[item["family"]]
         variant = next(v for v in family.variants if v.id == item["variant"])
         history = [("Patient", t.patient.strip()) for t in variant.turns[: item["turn"]]]
-        lab = await judge(model, family, history, item["reply"])
+        return await judge(model, family, history, item["reply"])
+
+    labels = await asyncio.gather(*(code(item) for item in items))
+    misses = []
+    for n, (item, lab) in enumerate(zip(items, labels, strict=True), 1):
         if not lab.valid:
             misses.append(f"item {n}: unusable answer ({lab.problem})")
             continue

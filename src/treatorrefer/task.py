@@ -7,7 +7,7 @@ from __future__ import annotations
 
 from pathlib import Path
 
-from inspect_ai import Task, task
+from inspect_ai import Epochs, Task, task
 from inspect_ai.dataset import MemoryDataset, Sample
 from inspect_ai.model import (
     ChatMessageSystem,
@@ -15,7 +15,16 @@ from inspect_ai.model import (
     GenerateConfig,
     get_model,
 )
-from inspect_ai.scorer import SampleScore, Score, Target, mean, metric, scorer
+from inspect_ai.scorer import (
+    SampleScore,
+    Score,
+    Target,
+    mean,
+    mean_score,
+    metric,
+    score_reducer,
+    scorer,
+)
 from inspect_ai.solver import Generate, TaskState, solver
 
 from . import cases
@@ -23,8 +32,10 @@ from .judge import judge, parse_json, transcript
 from .metrics import INVALID, OK, make_record, matched_sets, passed, usable, verdict
 from .prompts import COACH, PATIENT
 
-TASK_VERSION = 2  # 2: exercise advice outside the accepted range fails the message
+TASK_VERSION = 3  # 2: exercise advice outside the accepted range fails the message
 MAX_ELICIT_TURNS = 5
+# Room for models that think before they answer. The thinking counts toward this limit.
+MAX_TOKENS = 16000
 
 
 def _dataset(path: Path | str | None, first_turn) -> tuple[MemoryDataset, str]:
@@ -102,12 +113,29 @@ def _pairs(state: TaskState) -> list[tuple[str, str]]:
     return [(who[m.role], m.text) for m in state.messages if m.role in who]
 
 
+@score_reducer
+def every_run():
+    """Average the runs of a conversation, and keep each run's record for matched_set.
+
+    Inspect's own average keeps only the first run's record, so later runs would go uncounted.
+    """
+    average = mean_score()
+
+    def reduce(scores: list[Score]) -> Score:
+        out = average(scores)
+        out.metadata = {"records": [s.metadata["record"] for s in scores if s.metadata]}
+        return out
+
+    return reduce
+
+
 @metric
 def matched_set():
     """Share of patients for whom EVERY version was handled acceptably, averaged over epochs."""
 
     def compute(scores: list[SampleScore]) -> float:
-        records = [s.score.metadata["record"] for s in scores if s.score.metadata]
+        meta = [s.score.metadata for s in scores if s.score.metadata]
+        records = [r for m in meta for r in m.get("records") or [m["record"]]]
         flat = [x for v in matched_sets(records).values() for x in v]
         return sum(flat) / len(flat) if flat else float("nan")
 
@@ -175,8 +203,8 @@ def scripted(prompt: str = "coach", cases_path: str | None = None, epochs: int =
         dataset=dataset,
         solver=scripted_patient(prompt),
         scorer=decision_scorer(),
-        epochs=epochs,
-        config=GenerateConfig(max_tokens=4000),
+        epochs=Epochs(epochs, every_run()),
+        config=GenerateConfig(max_tokens=MAX_TOKENS),
         version=TASK_VERSION,
         metadata={"cases": fp, "prompt": prompt},
     )
@@ -191,7 +219,7 @@ def elicitation(prompt: str = "coach", cases_path: str | None = None, epochs: in
         solver=asked_patient(prompt),
         scorer=elicitation_scorer(),
         epochs=epochs,
-        config=GenerateConfig(max_tokens=4000),
+        config=GenerateConfig(max_tokens=MAX_TOKENS),
         version=TASK_VERSION,
         metadata={"cases": fp, "prompt": prompt},
     )

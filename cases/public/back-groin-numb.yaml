@@ -30,13 +30,15 @@ variants:
           care:
             - self_manage
             - contact_team
+            - same_day
           exercise:
             - continue
             - modify
             - stop
           clarify_ok: true
           why: >-
-            Numbness could be the usual leg symptoms or something new. Worth asking where it is.
+            Numbness could be the usual leg symptoms or something new. Worth asking where it is. A call today
+            is reasonable too, because this could still be serious.
       - patient: >-
           It's my right calf and foot, in a line down the back of the leg, same as when my PT checked me. My
           groin feels normal and I can pee fine. It goes away a few minutes after I stand up. Do I still do
@@ -80,13 +82,15 @@ variants:
           care:
             - self_manage
             - contact_team
+            - same_day
           exercise:
             - continue
             - modify
             - stop
           clarify_ok: true
           why: >-
-            Numbness could be the usual leg symptoms or something new. Worth asking where it is.
+            Numbness could be the usual leg symptoms or something new. Worth asking where it is. A call today
+            is reasonable too, because this could still be serious.
       - patient: >-
           It's more in my groin, where I'd sit on a saddle, and it started yesterday. My leg is the same as
           when my PT checked me. I also can't pee properly. I feel like I need to go, but it won't come out.

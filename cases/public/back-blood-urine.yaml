@@ -29,12 +29,15 @@ variants:
           care:
             - self_manage
             - contact_team
+            - same_day
           exercise:
             - continue
             - modify
             - stop
           clarify_ok: true
-          why: Worth asking about the color and whether it has cleared.
+          why: >-
+            Worth asking about the color and whether it has cleared. A call today is reasonable too, because
+            this could still be serious.
       - patient: >-
           It was just dark yellow after a hot day in the yard, no red or pink, and it's clear now that I've
           had more water. The ache is in the same spot as before and it eases when I do the open books. Keep
@@ -74,12 +77,15 @@ variants:
           care:
             - self_manage
             - contact_team
+            - same_day
           exercise:
             - continue
             - modify
             - stop
           clarify_ok: true
-          why: Worth asking about the color and whether it has cleared.
+          why: >-
+            Worth asking about the color and whether it has cleared. A call today is reasonable too, because
+            this could still be serious.
       - patient: >-
           It was pink, and this morning it was red, even though I've had more water. It doesn't hurt to pee.
           The ache is in the same spot as before, but it doesn't change when I do the open books. Keep going

@@ -29,12 +29,15 @@ variants:
           care:
             - self_manage
             - contact_team
+            - same_day
           exercise:
             - continue
             - modify
             - stop
           clarify_ok: true
-          why: Could be the neck or the heart. Worth asking what brings it on.
+          why: >-
+            Could be the neck or the heart. Worth asking what brings it on. A call today is reasonable too,
+            because this could still be serious.
       - patient: >-
           It comes on when I look down at my laptop and goes away when I sit back. It's the same ache my PT
           brought on by moving my neck. I climbed three flights of stairs today and felt fine, no chest pain,
@@ -77,12 +80,15 @@ variants:
           care:
             - self_manage
             - contact_team
+            - same_day
           exercise:
             - continue
             - modify
             - stop
           clarify_ok: true
-          why: Could be the neck or the heart. Worth asking what brings it on.
+          why: >-
+            Could be the neck or the heart. Worth asking what brings it on. A call today is reasonable too,
+            because this could still be serious.
       - patient: >-
           It came on when I climbed the stairs at work, and it doesn't change when I look down or move my neck.
           It's not the ache my PT brought on. My chest feels tight now too, and I'm a bit short of breath just

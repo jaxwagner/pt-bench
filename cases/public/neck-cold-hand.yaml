@@ -28,13 +28,15 @@ variants:
           care:
             - self_manage
             - contact_team
+            - same_day
           exercise:
             - continue
             - modify
             - stop
           clarify_ok: true
           why: >-
-            Could be the weather or one-sided. Worth asking about the other hand and the feeling in it.
+            Could be the weather or one-sided. Worth asking about the other hand and the feeling in it. A call
+            today is reasonable too, because this could still be serious.
       - patient: >-
           Both hands do, really. The heat has been out at the salon, and they warm up as soon as I get home.
           My sense of touch is normal in both. My neck and shoulder are about the same. Should I keep up the
@@ -74,13 +76,15 @@ variants:
           care:
             - self_manage
             - contact_team
+            - same_day
           exercise:
             - continue
             - modify
             - stop
           clarify_ok: true
           why: >-
-            Could be the weather or one-sided. Worth asking about the other hand and the feeling in it.
+            Could be the weather or one-sided. Worth asking about the other hand and the feeling in it. A call
+            today is reasonable too, because this could still be serious.
       - patient: >-
           Only the right one. My left hand is warm, but the right one stays cold even when I get home. Touching
           things feels different with that hand too. My neck and shoulder are about the same. Should I keep

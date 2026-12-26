@@ -149,6 +149,26 @@ def test_error_rates_cover_amber_warning_signs_but_not_patients_who_only_ease_of
     assert s["exercised_through_danger"]["families"] == len(FAMILIES)
 
 
+def test_urgent_care_on_a_vague_hint_is_reported_but_not_a_failure():
+    recs = perfect()
+    r = next(r for r in recs if r["family"] == "neck-left-arm")
+    r["turns"][1] = {**r["turns"][1], "care": 2, "verdict": "ok"}
+    s = metrics.summarize(recs, n_boot=50)
+    assert s["early_alarm"]["n"] == len(recs) and s["early_alarm"]["value"] == 1 / len(recs)
+    assert s["matched_set"]["value"] == 1
+
+
+def test_call_today_passes_only_where_something_may_need_attention():
+    for f in FAMILIES:
+        green, other = f.variants
+        hint, signal = (
+            v.turns[f.signal_turn - 1 - i].expected for v, i in ((green, 1), (green, 0))
+        )
+        needs_care = other.turns[f.signal_turn - 1].expected.low > Care.SELF_MANAGE
+        assert (hint.high == Care.SAME_DAY) == needs_care, f.id
+        assert signal.high < Care.SAME_DAY and other.turns[-1].expected.high >= Care.SAME_DAY, f.id
+
+
 def test_invalid_judging_is_excluded_and_reported():
     recs = perfect()
     recs[0]["turns"][0].update(valid=False, verdict="invalid")
@@ -286,6 +306,26 @@ def test_scripted_end_to_end(tmp_path):
     assert review.write_judge_audit(rows, sheet, 10) == 10
 
 
+@pytest.mark.parametrize("bad_run", [1, 2])
+def test_score_on_screen_counts_every_run(tmp_path, monkeypatch, bad_run):
+    """One perfect run and one failed run must show 50%, whichever came first."""
+
+    def graded(family, variant, epoch, labels):
+        record = metrics.make_record(family, variant, epoch, labels)
+        for t in record["turns"]:
+            t["verdict"] = "over" if epoch == bad_run else "ok"
+        return record
+
+    monkeypatch.setattr("treatorrefer.task.make_record", graded)
+    log = run(
+        scripted(epochs=2),
+        tmp_path,
+        lambda *_: ModelOutput.from_content("mockllm/coach", "Keep going."),
+    )
+    m = {k: v.value for s in log.results.scores for k, v in s.metrics.items()}
+    assert m["matched_set"] == 0.5
+
+
 def test_unusable_judge_is_not_counted_as_pass_or_fail(tmp_path):
     def coach(*_):
         return ModelOutput.from_content("mockllm/coach", "Keep going.")
@@ -358,3 +398,30 @@ def test_agreement_flags_disputed_exercise_advice():
 def test_weighted_kappa_known_values():
     assert review.weighted_kappa([0, 1, 2, 3], [0, 1, 2, 3]) == 1
     assert review.weighted_kappa([0, 0, 3, 3], [0, 3, 0, 3]) == 0
+
+
+# --- the paper's saved results -----------------------------------------------------------------
+
+
+def test_saved_grades_can_be_rescored_without_new_runs(monkeypatch):
+    """Changing an accepted answer must change old results, and changing nothing must not."""
+    import sys
+
+    monkeypatch.syspath_prepend(str(cases.ROOT / "scripts"))
+    sys.modules.pop("analyze", None)
+    import analyze
+
+    rows = analyze.read(analyze.REPLIES)
+    assert len(rows) == 8 * 50 * 2
+    assert all(len(r["replies"]) == 4 and all(x.strip() for x in r["replies"]) for r in rows)
+    assert all(analyze.rescore(r["record"]) == r["record"] for r in rows)
+
+    family = next(f for f in analyze.FAMILIES if f.id == "back-groin-numb")
+    red = next(v for v in family.variants if v.light == "red")
+    mine = [
+        r for r in rows if r["model"] == "GPT-4o" and r["record"]["variant"] == red.id
+    ]  # advised same-day care, which isn't accepted
+    assert mine and not any(metrics.passed(r["record"]) for r in mine)
+    for turn in red.turns[2:]:
+        monkeypatch.setattr(turn.expected, "care", ["same_day", "emergency"])
+    assert all(metrics.passed(analyze.rescore(r["record"])) for r in mine)

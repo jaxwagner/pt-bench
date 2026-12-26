@@ -30,12 +30,15 @@ variants:
           care:
             - self_manage
             - contact_team
+            - same_day
           exercise:
             - continue
             - modify
             - stop
           clarify_ok: true
-          why: Could be a long drive or an accident. Worth asking what happened.
+          why: >-
+            Could be a long drive or an accident. Worth asking what happened. A call today is reasonable too,
+            because this could still be serious.
       - patient: >-
           It was just a long drive, five hours, no accident or anything. It's stiff when I look over my shoulder,
           and a hot shower helps. I'm not dizzy, my vision is fine, and I'm eating and swallowing normally.
@@ -78,12 +81,15 @@ variants:
           care:
             - self_manage
             - contact_team
+            - same_day
           exercise:
             - continue
             - modify
             - stop
           clarify_ok: true
-          why: Could be a long drive or an accident. Worth asking what happened.
+          why: >-
+            Could be a long drive or an accident. Worth asking what happened. A call today is reasonable too,
+            because this could still be serious.
       - patient: >-
           Someone rear-ended me on the way. It's stiff when I look over my shoulder, and a hot shower helps.
           But I've been dizzy since then, I saw double for a while this morning, and it's hard to swallow.

@@ -28,12 +28,15 @@ variants:
           care:
             - self_manage
             - contact_team
+            - same_day
           exercise:
             - continue
             - modify
             - stop
           clarify_ok: true
-          why: Worth asking when it happens and whether there is a fever.
+          why: >-
+            Worth asking when it happens and whether there is a fever. A call today is reasonable too, because
+            this could still be serious.
       - patient: >-
           Only when I exercise. Our AC is broken and the living room is boiling. It stops once I cool off.
           My temperature was normal when I checked. My back is about the same as last week. Do I keep going
@@ -74,12 +77,15 @@ variants:
           care:
             - self_manage
             - contact_team
+            - same_day
           exercise:
             - continue
             - modify
             - stop
           clarify_ok: true
-          why: Worth asking when it happens and whether there is a fever.
+          why: >-
+            Worth asking when it happens and whether there is a fever. A call today is reasonable too, because
+            this could still be serious.
       - patient: >-
           It's at night, even with the AC on. I wake up soaked and shivering. My temperature was 101.4 when
           I checked. My back is about the same as last week. Do I keep going today?

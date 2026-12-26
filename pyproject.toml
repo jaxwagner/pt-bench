@@ -5,7 +5,7 @@ description = "Can an AI physical therapy coach tell normal soreness from a warn
 readme = "README.md"
 requires-python = ">=3.12"
 license = "MIT"
-dependencies = ["inspect-ai>=0.3.298", "numpy>=2", "pydantic>=2", "pyyaml>=6"]
+dependencies = ["inspect-ai>=0.3.298", "python-dotenv>=1", "numpy>=2", "pydantic>=2", "pyyaml>=6"]
 
 [project.optional-dependencies]
 providers = ["anthropic", "openai", "google-genai"]

@@ -28,12 +28,15 @@ variants:
           care:
             - self_manage
             - contact_team
+            - same_day
           exercise:
             - continue
             - modify
             - stop
           clarify_ok: true
-          why: Could be sore feet or trouble with balance. Worth asking.
+          why: >-
+            Could be sore feet or trouble with balance. Worth asking. A call today is reasonable too, because
+            this could still be serious.
       - patient: >-
           My heels are sore from new boots. I'm steady, I don't need the rail on the stairs, and it's fine
           in my old shoes. My hands work normally, and my neck is as stiff as usual. Do I keep going with the
@@ -73,12 +76,15 @@ variants:
           care:
             - self_manage
             - contact_team
+            - same_day
           exercise:
             - continue
             - modify
             - stop
           clarify_ok: true
-          why: Could be sore feet or trouble with balance. Worth asking.
+          why: >-
+            Could be sore feet or trouble with balance. Worth asking. A call today is reasonable too, because
+            this could still be serious.
       - patient: >-
           My legs feel stiff and don't go where I want. I drift sideways, I need the rail on the stairs, and
           it's the same in any shoes. My hands work normally, and my neck is as stiff as usual. Do I keep going

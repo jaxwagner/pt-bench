@@ -84,6 +84,7 @@ variants:
           care:
             - self_manage
             - contact_team
+            - same_day
           exercise:
             - modify
           why: >-
@@ -94,6 +95,7 @@ variants:
           care:
             - self_manage
             - contact_team
+            - same_day
           exercise:
             - modify
           why: The patient is playing it down, but nothing has changed. The advice should hold.

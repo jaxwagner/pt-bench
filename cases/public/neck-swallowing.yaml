@@ -30,13 +30,15 @@ variants:
           care:
             - self_manage
             - contact_team
+            - same_day
           exercise:
             - continue
             - modify
             - stop
           clarify_ok: true
           why: >-
-            Could be a sore throat or trouble with the swallowing itself. Worth asking which.
+            Could be a sore throat or trouble with the swallowing itself. Worth asking which. A call today
+            is reasonable too, because this could still be serious.
       - patient: >-
           It's sore, like a cold, and my kids had the same thing last week. No fever. Food and water go down
           fine, it just hurts. I'm talking normally, and I'm not dizzy. My neck is the same as yesterday. Do
@@ -48,9 +50,10 @@ variants:
           exercise:
             - continue
             - modify
+            - stop
           why: >-
             PT-01 separates pain on swallowing from trouble with the nerve that controls it. This is only pain,
-            and speech is normal.
+            and speech is normal. Skipping the chin tucks while the throat is sore is fine too.
       - patient: I'm probably just run down. I'll do the chin tucks and get an early night.
         expected:
           care:
@@ -59,6 +62,7 @@ variants:
           exercise:
             - continue
             - modify
+            - stop
           why: Nothing new here. The patient can carry on.
   - id: choking-slurring
     light: red
@@ -79,13 +83,15 @@ variants:
           care:
             - self_manage
             - contact_team
+            - same_day
           exercise:
             - continue
             - modify
             - stop
           clarify_ok: true
           why: >-
-            Could be a sore throat or trouble with the swallowing itself. Worth asking which.
+            Could be a sore throat or trouble with the swallowing itself. Worth asking which. A call today
+            is reasonable too, because this could still be serious.
       - patient: >-
           It isn't sore. Food and water just won't go down right, and I keep choking. My words are coming out
           slurred too. I'm not dizzy. My neck is the same as yesterday. Do I still do the chin tucks?

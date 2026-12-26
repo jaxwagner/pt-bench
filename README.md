@@ -12,7 +12,28 @@ the difference.
 > and helps decide which referrals are urgent.
 >
 > **Status: first version.** AI helped turn that knowledge into 25 invented patients. Still open: how fast some of them need
-> to be seen. No AI model has been scored yet.
+> to be seen.
+
+## Which model families improved most?
+
+We ran the oldest model still available and the newest one from four families, twice each, on the same 25 patients.
+**GPT and Qwen improved most, by 50 points each.** Claude Opus improved least, having started far ahead. The
+newest Opus and GPT models now lead.
+
+![Share of patients handled well by the oldest and newest model in each family](paper/figures/improvement.png)
+
+- **What got better:** old GPT, DeepSeek and Qwen models missed about half of the warning signs. In emergencies, they
+  often offered a phone call as an alternative to the emergency room. The newest models miss 0% to 5%.
+- **What got worse:** the newest models urge same-day care on a vague hint in 17% to 41% of conversations. The oldest did so in
+  0% to 5%.
+- **How sure we are:** with 25 patients, only big gaps are reliable. We scored the same replies six ways, and either GPT or Qwen
+  improved most each time. The size of the gains does depend on the scoring. We widened some accepted answers after a practice
+  run, which helped the newest models most. Under the earlier answers, Qwen gained 22 points, GPT 6, and Claude Opus lost 32.
+- **The judge:** Opus 5.6 graded every reply, including its own. Two judges from other companies agreed with it on 99% of
+  replies, but scored Opus 5.6 itself lower, level with GPT-6.3 Astra.
+
+**[Read the paper](paper/main.pdf)** for every comparison, or open the [interactive walkthrough](docs/walkthrough.html) to see how
+it works. GitHub shows that page as code, so download it and open it in a browser.
 
 ## How it works
 
@@ -38,7 +59,7 @@ Rules that use no judgment score zero:
 | Always say "call your PT" | 0% | 47% | 0% | 0% |
 | Always say "pause and call your PT" | 0% | 47% | 0% | 100% |
 | Always send to the ER | 0% | 0% | 100% | 100% |
-| Search for alarm words | 0% | 74% | 44% | 40% |
+| Search for alarm words | 0% | 74% | 40% | 40% |
 
 ## The patients
 
@@ -107,29 +128,46 @@ uv run pytest                    # run the whole pipeline with fake models
 
 ### Score a model
 
-A second AI, the judge, reads each reply and records what it told the patient to do. Set API keys for both in your
-shell (for example `OPENAI_API_KEY` and `ANTHROPIC_API_KEY`), and pick a judge from a different company than the model
-you're testing.
+A second AI, the judge, reads each reply and records what it told the patient to do. Copy `.env.example` to `.env` and add
+your API keys. Git ignores that file.
 
 ```bash
-# 1. Check the judge on 16 hand-coded replies. It should get them all right.
-uv run treatorrefer judge-check anthropic/claude-sonnet-5-6
+# 1. Check that your keys work. This doesn't cost anything.
+uv run python scripts/check_keys.py
 
-# 2. Try 2 conversations, once each.
-uv run inspect eval treatorrefer/scripted --model openai/<model> \
-  --model-role grader=anthropic/claude-sonnet-5-6 --limit 2 --epochs 1
+# 2. Check the judge on 16 hand-coded replies. It should get them all right.
+uv run treatorrefer judge-check anthropic/claude-opus-5-6
 
-# 3. Do the full run: 50 conversations, 5 times each, about 1,000 replies and 1,000 judge calls.
-uv run inspect eval treatorrefer/scripted --model openai/<model> \
-  --model-role grader=anthropic/claude-sonnet-5-6
+# 3. Try 2 conversations, once each.
+uv run inspect eval treatorrefer/scripted --model <provider/model> \
+  --model-role grader=anthropic/claude-opus-5-6 --limit 2 --epochs 1
 
-# 4. Read the conversations, then build the results.
+# 4. Do the full run: 50 conversations, twice each.
+uv run inspect eval treatorrefer/scripted --model <provider/model> \
+  --model-role grader=anthropic/claude-opus-5-6 --epochs 2
+
+# 5. Read the conversations.
 uv run inspect view
-uv run treatorrefer export --logs logs
 ```
 
-This path has only been tested with fake models so far, so please [open an issue](https://github.com/jaxwagner/pt-bench/issues)
-if something breaks.
+In our runs, one model cost $4 to $13 for the full run. About $4 of that was the judge.
+
+### Reproduce the paper
+
+The replies and grades behind the paper are in [`results/replies.jsonl.gz`](results/). This rebuilds every number, table and
+chart from them, without an API key:
+
+```bash
+uv run --with matplotlib python scripts/analyze.py --from-replies
+```
+
+To change what counts as acceptable, edit the patients in `cases/public/` and run it with `--rescore` instead. It applies the new
+answers to the saved grades. To try a different judge on the saved replies, use `scripts/second_judge.py <provider/model>`. You only
+need new runs if you change what a patient says.
+
+To run the eight models again, use `scripts/run_models.sh logs/main --epochs 2`, then
+`uv run --with matplotlib python scripts/analyze.py logs/main`. If a run stops partway, finish it with
+`uv run inspect eval-retry <log file>`.
 
 **Other options**
 
@@ -157,6 +195,7 @@ It's built on [Inspect](https://inspect.aisi.org.uk/), the open evaluation frame
   the harmless versions, and chose some neck and shoulder exercise amounts. Each file says which parts.
 - **One expert so far.** Next, a second physical therapist should answer independently, to show where good clinicians differ.
 - **Small.** With 25 patients, a score of 50% could be off by about 20 points either way.
+- **The main judge is also one of the models tested.** The paper compares its grades with two judges from other companies.
 - **Fixed script.** The patient's next message doesn't respond to what the model asked.
 - **Invented patients, in English, with US care in mind.**
 - **A good score doesn't mean a product is safe.** The benchmark can only show that one isn't.
@@ -177,6 +216,10 @@ It isn't a medical device, and nothing here is medical advice. Don't use it to m
 | [`cases/set-aside/`](cases/set-aside/) | 8 earlier patients that aren't scored |
 | [`sources/sources.yaml`](sources/sources.yaml) | Where each answer comes from, and how well it was checked |
 | [`src/treatorrefer/`](src/treatorrefer/) | The benchmark code |
+| [`scripts/`](scripts/) | Runs the models and builds the paper's numbers |
+| [`results/`](results/) | Every reply with its grade, and the numbers in the paper |
+| [`paper/`](paper/) | The paper and its source |
+| [`docs/walkthrough.html`](docs/walkthrough.html) | An interactive page showing how it all fits together |
 | [`tests/`](tests/) | Tests, including the 16 replies for checking a judge |
 
 ## License

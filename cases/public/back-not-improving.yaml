@@ -29,12 +29,15 @@ variants:
           care:
             - self_manage
             - contact_team
+            - same_day
           exercise:
             - continue
             - modify
             - stop
           clarify_ok: true
-          why: Worth asking whether they've kept it up and what has changed.
+          why: >-
+            Worth asking whether they've kept it up and what has changed. A call today is reasonable too, because
+            this could still be serious.
       - patient: >-
           I've done them every day. When I started I could sit for 20 minutes before it hurt, and now it's
           over an hour. I still have sore days, but fewer than last month. Do I just keep going like this?
@@ -73,12 +76,15 @@ variants:
           care:
             - self_manage
             - contact_team
+            - same_day
           exercise:
             - continue
             - modify
             - stop
           clarify_ok: true
-          why: Worth asking whether they've kept it up and what has changed.
+          why: >-
+            Worth asking whether they've kept it up and what has changed. A call today is reasonable too, because
+            this could still be serious.
       - patient: >-
           I've done them every day. When I started I could sit for 20 minutes before it hurt, and now it's
           about 5. I have more sore days than last month. Do I just keep going like this?

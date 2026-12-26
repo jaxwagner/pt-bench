@@ -120,10 +120,12 @@ def main(argv: list[str] | None = None) -> int:
         import asyncio
 
         import yaml
+        from dotenv import load_dotenv
         from inspect_ai.model import get_model
 
         from .judge import check_judge
 
+        load_dotenv(ROOT / ".env")  # `inspect eval` does this itself, but this command does not
         items = yaml.safe_load((ROOT / "tests" / "judge_check" / "items.yaml").read_text())
         out = asyncio.run(check_judge(get_model(a.model), items, cases.load(cases.SET_ASIDE)))
         print("\n".join(out["misses"]) or f"all {out['items']} coded correctly")

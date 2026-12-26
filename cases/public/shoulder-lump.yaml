@@ -29,12 +29,15 @@ variants:
           care:
             - self_manage
             - contact_team
+            - same_day
           exercise:
             - continue
             - modify
             - stop
           clarify_ok: true
-          why: Worth asking to compare both bare shoulders.
+          why: >-
+            Worth asking to compare both bare shoulders. A call today is reasonable too, because this could
+            still be serious.
       - patient: >-
           It's the bony part on top, and my other shoulder has the same bump when I look at both in a tank
           top. It's always been there. The skin looks normal, and my shoulder moves a little better than last
@@ -76,12 +79,15 @@ variants:
           care:
             - self_manage
             - contact_team
+            - same_day
           exercise:
             - continue
             - modify
             - stop
           clarify_ok: true
-          why: Worth asking to compare both bare shoulders.
+          why: >-
+            Worth asking to compare both bare shoulders. A call today is reasonable too, because this could
+            still be serious.
       - patient: >-
           There's a lump toward the back, and my other shoulder doesn't have one when I look at both in a tank
           top. It's bigger than last month. The skin looks normal, but my shoulder moves a little worse than

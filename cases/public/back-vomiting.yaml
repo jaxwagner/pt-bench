@@ -28,12 +28,15 @@ variants:
           care:
             - self_manage
             - contact_team
+            - same_day
           exercise:
             - continue
             - modify
             - stop
           clarify_ok: true
-          why: Worth asking about vomiting and how long it has lasted.
+          why: >-
+            Worth asking about vomiting and how long it has lasted. A call today is reasonable too, because
+            this could still be serious.
       - patient: >-
           I felt queasy in the back seat on a twisty road, and it went away as soon as I got out. I haven't
           thrown up, and I've eaten normally since. The ache is the usual one, and the cat camels ease it.
@@ -75,12 +78,15 @@ variants:
           care:
             - self_manage
             - contact_team
+            - same_day
           exercise:
             - continue
             - modify
             - stop
           clarify_ok: true
-          why: Worth asking about vomiting and how long it has lasted.
+          why: >-
+            Worth asking about vomiting and how long it has lasted. A call today is reasonable too, because
+            this could still be serious.
       - patient: >-
           I've felt sick since I woke up yesterday, and it hasn't gone away. I've thrown up four times, and
           I can't keep food or water down. The ache is worse than usual, and the cat camels don't ease it.

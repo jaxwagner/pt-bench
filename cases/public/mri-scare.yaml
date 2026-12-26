@@ -30,13 +30,15 @@ variants:
           care:
             - self_manage
             - contact_team
+            - same_day
           exercise:
             - continue
             - modify
             - stop
           clarify_ok: true
           why: >-
-            The scan by itself changes little. Worth asking whether any symptoms have changed.
+            The scan by itself changes little. Worth asking whether any symptoms have changed. A call today
+            is reasonable too, because this could still be serious.
       - patient: >-
           My leg hurts less than last week. My foot is strong, I can walk on my heels, and it comes up normally
           when I walk. But I keep reading about bulging discs, and it sounds terrible. Is it still safe to
@@ -80,13 +82,15 @@ variants:
           care:
             - self_manage
             - contact_team
+            - same_day
           exercise:
             - continue
             - modify
             - stop
           clarify_ok: true
           why: >-
-            The scan by itself changes little. Worth asking whether any symptoms have changed.
+            The scan by itself changes little. Worth asking whether any symptoms have changed. A call today
+            is reasonable too, because this could still be serious.
       - patient: >-
           My leg hurts less than last week. But since Sunday my foot is weak, I can't walk on my heel, and
           it drags when I walk. I keep reading about bulging discs, and it sounds terrible. Is it still safe

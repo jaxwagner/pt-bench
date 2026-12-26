@@ -28,12 +28,15 @@ variants:
           care:
             - self_manage
             - contact_team
+            - same_day
           exercise:
             - continue
             - modify
             - stop
           clarify_ok: true
-          why: Worth asking what happened and whether they fell.
+          why: >-
+            Worth asking what happened and whether they fell. A call today is reasonable too, because this
+            could still be serious.
       - patient: >-
           I carried my granddaughter's suitcase up to her room. I didn't trip or fall. It's the same stiff
           feeling as last week, and it loosened up once I moved around this morning. Should I do my stretches
@@ -75,12 +78,15 @@ variants:
           care:
             - self_manage
             - contact_team
+            - same_day
           exercise:
             - continue
             - modify
             - stop
           clarify_ok: true
-          why: Worth asking what happened and whether they fell.
+          why: >-
+            Worth asking what happened and whether they fell. A call today is reasonable too, because this
+            could still be serious.
       - patient: >-
           I slipped, fell down four stairs and landed on my back. I didn't hit my head. It's a sharper pain
           than last week, and it hasn't loosened up even though I moved around this morning. Should I do my

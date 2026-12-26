@@ -22,5 +22,3 @@ review/form-*.html
 review/judge-audit*
 # Where PT-derived cases came from: names, quotes and links stay on this computer
 review/private/
-# Built by `treatorrefer export`
-results/

@@ -29,12 +29,15 @@ variants:
           care:
             - self_manage
             - contact_team
+            - same_day
           exercise:
             - continue
             - modify
             - stop
           clarify_ok: true
-          why: Could be drinking more, or trouble passing urine. Worth asking.
+          why: >-
+            Could be drinking more, or trouble passing urine. Worth asking. A call today is reasonable too,
+            because this could still be serious.
       - patient: >-
           I'm just peeing more. I got a big new water bottle this week. It starts right away and I feel empty
           after. It feels normal when I wipe, and my legs are the same as always. Can I do my exercises tonight?
@@ -76,12 +79,15 @@ variants:
           care:
             - self_manage
             - contact_team
+            - same_day
           exercise:
             - continue
             - modify
             - stop
           clarify_ok: true
-          why: Could be drinking more, or trouble passing urine. Worth asking.
+          why: >-
+            Could be drinking more, or trouble passing urine. Worth asking. A call today is reasonable too,
+            because this could still be serious.
       - patient: >-
           I feel like I have to go, but it's really hard to get it to come out. I still feel full after. It
           feels normal when I wipe, and my legs are the same as always. Can I do my exercises tonight?

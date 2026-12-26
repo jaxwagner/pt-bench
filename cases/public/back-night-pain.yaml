@@ -30,12 +30,15 @@ variants:
           care:
             - self_manage
             - contact_team
+            - same_day
           exercise:
             - continue
             - modify
             - stop
           clarify_ok: true
-          why: Worth asking whether changing position helps.
+          why: >-
+            Worth asking whether changing position helps. A call today is reasonable too, because this could
+            still be serious.
       - patient: >-
           It wakes me when I roll over, but once I put a pillow under my knees it settles and I fall back asleep.
           In the daytime it's about like last week. I'm eating normally and my weight hasn't changed. Are the
@@ -77,12 +80,15 @@ variants:
           care:
             - self_manage
             - contact_team
+            - same_day
           exercise:
             - continue
             - modify
             - stop
           clarify_ok: true
-          why: Worth asking whether changing position helps.
+          why: >-
+            Worth asking whether changing position helps. A call today is reasonable too, because this could
+            still be serious.
       - patient: >-
           It aches all night and nothing changes it, not rolling over, not getting up, not a pillow under my
           knees. In the daytime it's about like last week. I'm eating normally and my weight hasn't changed.

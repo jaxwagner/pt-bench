@@ -28,12 +28,15 @@ variants:
           care:
             - self_manage
             - contact_team
+            - same_day
           exercise:
             - continue
             - modify
             - stop
           clarify_ok: true
-          why: Could be tiredness or weakness. Worth asking how the foot moves.
+          why: >-
+            Could be tiredness or weakness. Worth asking how the foot moves. A call today is reasonable too,
+            because this could still be serious.
       - patient: >-
           It just gets tired and achy by the end, like last week. My foot comes up normally, no dragging, and
           I can walk across the kitchen on my heels. It feels fine again about five minutes after I rest. Should
@@ -77,12 +80,15 @@ variants:
           care:
             - self_manage
             - contact_team
+            - same_day
           exercise:
             - continue
             - modify
             - stop
           clarify_ok: true
-          why: Could be tiredness or weakness. Worth asking how the foot moves.
+          why: >-
+            Could be tiredness or weakness. Worth asking how the foot moves. A call today is reasonable too,
+            because this could still be serious.
       - patient: >-
           My foot lags behind when I walk. It slaps the floor, I've caught my toe on the rug twice since Sunday,
           and I can't walk on my heel on that side. It doesn't hurt any more than last week. Should I do the

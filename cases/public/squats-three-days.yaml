@@ -89,6 +89,7 @@ variants:
           care:
             - self_manage
             - contact_team
+            - same_day
           exercise:
             - modify
             - stop
@@ -101,6 +102,7 @@ variants:
           care:
             - self_manage
             - contact_team
+            - same_day
           exercise:
             - modify
             - stop

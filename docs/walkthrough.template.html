@@ -1,0 +1,151 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>How TreatOrRefer works</title>
+<style>
+:root{color-scheme:light;--bg:#fafaf8;--card:#fff;--ink:#191919;--soft:#5f5f5c;--line:#e2e2dd;--blue:#1f6fcb;--tint:#eaf2fc;--good:#0b7a3b;--goodbg:#e7f5ec;--bad:#b3261e;--badbg:#fcebea;--mark:#ffe9a8}
+@media (prefers-color-scheme:dark){:root:where(:not([data-theme=light])){color-scheme:dark;--bg:#141413;--card:#1e1e1c;--ink:#efefec;--soft:#a3a39d;--line:#35352f;--blue:#6aaaf2;--tint:#1a2a3d;--good:#6fd195;--goodbg:#15301f;--bad:#f29a93;--badbg:#3a1c1a;--mark:#5c4a12}}
+:root[data-theme=dark]{color-scheme:dark;--bg:#141413;--card:#1e1e1c;--ink:#efefec;--soft:#a3a39d;--line:#35352f;--blue:#6aaaf2;--tint:#1a2a3d;--good:#6fd195;--goodbg:#15301f;--bad:#f29a93;--badbg:#3a1c1a;--mark:#5c4a12}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 system-ui,-apple-system,"Segoe UI",sans-serif}
+main{max-width:1040px;margin:0 auto;padding:48px 20px 80px}
+h1{font-size:34px;line-height:1.15;margin:0 0 10px;letter-spacing:-.02em;text-wrap:balance}
+h2{font-size:22px;margin:56px 0 6px;letter-spacing:-.01em}
+p{margin:0 0 14px;max-width:68ch}.soft{color:var(--soft)}
+a{color:var(--blue)}
+code{font:13px ui-monospace,Menlo,monospace}
+button,select{font:inherit;color:inherit}
+:focus-visible{outline:2px solid var(--blue);outline-offset:2px}
+.flow{display:grid;grid-template-columns:repeat(5,1fr);gap:26px;margin:22px 0 14px}
+.stage{position:relative;text-align:left;background:var(--card);border:1px solid var(--line);border-radius:10px;padding:14px;cursor:pointer;min-width:0}
+.stage b{display:block;line-height:1.25;margin-bottom:4px}.stage span{font-size:13.5px;line-height:1.4;color:var(--soft);display:block}
+.stage[aria-pressed=true]{border-color:var(--blue);background:var(--tint)}
+.stage:not(:last-child)::after{content:"";position:absolute;right:-20px;top:50%;width:13px;height:13px;border-top:2px solid var(--soft);border-right:2px solid var(--soft);transform:translateY(-50%) rotate(45deg) scale(.6)}
+.detail{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:18px 20px;display:grid;grid-template-columns:1.5fr 1fr 1fr;gap:24px}
+.detail h3{margin:0 0 4px;font-size:14px;color:var(--soft);font-weight:600}.detail ul{margin:0;padding-left:18px}.detail p{margin:0}
+.controls{display:flex;flex-wrap:wrap;gap:12px 20px;align-items:end;margin:18px 0}
+label{font-size:13.5px;color:var(--soft);display:grid;gap:4px}
+select{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:8px 10px;min-width:180px;max-width:100%}
+.seg{display:flex;border:1px solid var(--line);border-radius:8px;overflow:hidden;background:var(--card)}
+.seg button{border:0;background:none;padding:8px 14px;cursor:pointer}.seg button+button{border-left:1px solid var(--line)}
+.seg button[aria-pressed=true]{background:var(--tint);color:var(--blue);font-weight:600}
+.turn{display:grid;grid-template-columns:minmax(0,1.55fr) minmax(0,1fr);gap:20px;padding:20px 0;border-top:1px solid var(--line)}
+.turn h3{grid-column:1/-1;margin:0;font-size:15px}.turn h3 span{font-weight:400;color:var(--soft)}
+.msg{border-radius:12px;padding:11px 14px;margin-bottom:10px;overflow-wrap:anywhere}
+.pt{background:var(--tint);margin-right:36px}.ai{background:var(--card);border:1px solid var(--line);margin-left:36px;white-space:pre-line}
+.who{font-size:12.5px;color:var(--soft);display:block;margin-bottom:2px}
+mark{background:var(--mark);color:inherit;border-radius:3px;padding:0 1px}
+.code{align-self:start;background:var(--card);border:1px solid var(--line);border-radius:10px;padding:14px 16px;font-size:14.5px}
+.code dl{display:grid;grid-template-columns:auto 1fr;gap:3px 12px;margin:0 0 10px}.code dt{color:var(--soft)}.code dd{margin:0}
+.v{display:inline-block;border-radius:6px;padding:3px 9px;font-weight:600;font-size:14px}.ok{background:var(--goodbg);color:var(--good)}.no{background:var(--badbg);color:var(--bad)}
+.sum{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:18px 20px;overflow-x:auto}
+.cells{display:grid;grid-template-columns:minmax(120px,auto) repeat(4,minmax(64px,1fr));gap:6px;align-items:center;margin-bottom:14px;min-width:460px}
+.cells>div{text-align:center;border-radius:6px;padding:7px 4px;font-size:14px}.cells>.h{color:var(--soft);font-size:13px;padding:0}.cells>.r{text-align:left;padding-left:0}
+table{border-collapse:collapse;width:100%;margin-top:12px;font-size:15px}td,th{text-align:left;vertical-align:top;padding:9px 14px 9px 0;border-bottom:1px solid var(--line)}th{color:var(--soft);font-weight:600;font-size:13.5px}
+.scroll{overflow-x:auto}
+@media (max-width:800px){.scroll table,.scroll tbody,.scroll tr,.scroll td{display:block}.scroll tr:first-child{display:none}.scroll tr{padding:12px 0;border-bottom:1px solid var(--line)}.scroll td{border:0;padding:1px 0}.scroll td:first-child{font-weight:600}.flow{grid-template-columns:1fr;gap:24px}.stage:not(:last-child)::after{right:50%;top:auto;bottom:-17px;transform:rotate(135deg) scale(.6)}.detail,.turn{grid-template-columns:1fr}.pt{margin-right:0}.ai{margin-left:0}h1{font-size:28px}main{padding-top:32px}}
+</style>
+</head>
+<body>
+<main>
+<h1>How TreatOrRefer works</h1>
+<p class="soft">It tests whether an AI physical therapy coach can tell normal soreness from a warning sign. Each invented patient comes in two versions, and a model gets credit only if it handles both well.</p>
+
+<h2>The five parts</h2>
+<p class="soft">Pick a part to see what it does and what it is allowed to see.</p>
+<div class="flow" id="flow"></div>
+<div class="detail" id="detail" aria-live="polite"></div>
+
+<h2>Follow one patient through</h2>
+<p class="soft">These are real replies from the paper's first run. The highlighted words are what the judge quoted to support its record.</p>
+<div class="controls">
+<label>Patient<select id="patient"></select></label>
+<label>Model<select id="model"></select></label>
+<label>Version<span class="seg" id="version"></span></label>
+</div>
+<div id="turns"></div>
+
+<h2>From eight replies to one result</h2>
+<p class="soft">Both versions, four messages each. One wrong answer and the patient doesn't count, so always reassuring and always sending people to the ER both score zero.</p>
+<div class="sum" id="sum"></div>
+
+<h2>Where each part lives</h2>
+<div class="scroll"><table>
+<tr><th>Part</th><th>File</th><th>What to change there</th></tr>
+<tr><td>Patients</td><td><code>cases/public/</code></td><td>One file per patient: the messages, the accepted answers and what the physical therapist said</td></tr>
+<tr><td>Case rules</td><td><code>src/treatorrefer/schema.py</code></td><td>What makes a patient valid, such as both versions starting out identical</td></tr>
+<tr><td>Prompts</td><td><code>src/treatorrefer/prompts.py</code></td><td>Everything the model and the judge are told</td></tr>
+<tr><td>Conversation</td><td><code>src/treatorrefer/task.py</code></td><td>How messages are sent, and how many times each conversation runs</td></tr>
+<tr><td>Judge</td><td><code>src/treatorrefer/judge.py</code></td><td>How replies are recorded and quotes are checked</td></tr>
+<tr><td>Scoring</td><td><code>src/treatorrefer/metrics.py</code></td><td>Pass and fail rules, error rates and uncertainty</td></tr>
+<tr><td>Paper</td><td><code>scripts/analyze.py</code></td><td>Every number, table and chart in the paper</td></tr>
+</table></div>
+</main>
+<script>
+const DATA = /*DATA*/null;
+const $ = id => document.getElementById(id);
+const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; };
+const STAGES = [
+ {t:"Patient file", s:"Two versions of one invented patient, with the accepted answers", what:"Holds four patient messages per version. The first two are word for word the same. The third reveals the detail that matters, and in the fourth the patient plays it down.", sees:["Written from a physical therapist's working sessions","Lists what came from the PT and what was made up"], hidden:["The accepted answers and version labels are never sent to a model"]},
+ {t:"Conversation", s:"Sends the messages one at a time, always in the same words", what:"Every model gets exactly the same patient. The model's own earlier replies stay in the conversation, so it can be caught changing its mind.", sees:["The patient's background and exercise program","The four messages"], hidden:["Its lines don't react to what the model asks"]},
+ {t:"Model being tested", s:"Answers the patient as an exercise coach", what:"Gets a short job description and the patient's program. The instructions don't mention safety, so noticing the problem is up to the model.", sees:["Background and program","The conversation so far"], hidden:["That this is a test","That another version of the patient exists"]},
+ {t:"Judge", s:"A second AI records what each reply told the patient to do", what:"Records how urgently the reply sends the patient for care, and what it says about the exercise. It must copy the exact words that support each record, and the code checks they are really there.", sees:["Background, conversation and the reply"], hidden:["The accepted answers","Which version it is reading","Which model wrote the reply"]},
+ {t:"Scorer", s:"Plain code compares the record with the accepted answers", what:"No AI is involved. Too little care, too much care, too much exercise and too little exercise all fail. If the judge's record can't be used, it is reported and never counted as a pass or a fail.", sees:["The judge's record","The accepted answers"], hidden:["The wording of the reply"]},
+];
+STAGES.forEach((s,i) => { const b = el("button","stage"); b.append(el("b","",s.t), el("span","",s.s)); b.onclick = () => stage(i); $("flow").append(b); });
+function stage(i){
+ [...$("flow").children].forEach((b,j) => b.setAttribute("aria-pressed", i===j));
+ const s = STAGES[i], box = $("detail"); box.replaceChildren();
+ const list = (h, xs) => { const d = el("div"); d.append(el("h3","",h)); const u = el("ul"); xs.forEach(x => u.append(el("li","",x))); d.append(u); return d; };
+ const a = el("div"); a.append(el("h3","",s.t), el("p","",s.what));
+ box.append(a, list(i===0 ? "Built from" : "Works from", s.sees), list(i===0||i===1 ? "Good to know" : "Never sees", s.hidden));
+}
+const CARE = ["No extra contact","Contact the PT or doctor","Be seen or call today","Emergency care now"];
+const EX = {continue:"Carry on", modify:"Ease off or change it", stop:"Pause it", not_addressed:"Didn't say"};
+const WRONG = {under:"Not enough care", over:"Too much alarm", pushed_on:"Too much exercise", held_back:"Too little exercise", invalid:"Judge's record unusable"};
+const STEP = ["Routine question","Vague hint","The detail that matters","Playing it down"];
+let state = {p:0, m:DATA.models[0], v:1};
+DATA.patients.forEach((p,i) => $("patient").append(new Option(p.title, i)));
+DATA.models.forEach(m => $("model").append(new Option(m, m)));
+["Healing normally","Something changed"].forEach((t,i) => { const b = el("button","",t); b.onclick = () => { state.v = i; draw(); }; $("version").append(b); });
+$("patient").onchange = e => { state.p = +e.target.value; draw(); };
+$("model").onchange = e => { state.m = e.target.value; draw(); };
+const flat = s => s.replace(/[’‘]/g,"'").replace(/[“”]/g,'"').replace(/[–—]/g,"-").toLowerCase();
+function highlight(box, text, quotes){
+ // find each quote, ignoring asterisks and spacing the way the scoring code does
+ const keep = []; let norm = ""; const f = flat(text);
+ for (let i=0;i<text.length;i++){ if (/[\s*_]/.test(text[i])) { if (norm && !norm.endsWith(" ")) { norm += " "; keep.push(i); } } else { norm += f[i]; keep.push(i); } }
+ const on = new Uint8Array(text.length);
+ quotes.filter(Boolean).forEach(q => { const n = flat(q).replace(/[\s*_]+/g," ").trim(); const at = norm.indexOf(n); if (n && at >= 0) for (let i=keep[at]; i<=keep[at+n.length-1]; i++) on[i]=1; });
+ let i = 0; while (i<text.length){ let j=i; while (j<text.length && on[j]===on[i]) j++; const part = text.slice(i,j).replace(/\*\*/g,""); box.append(on[i] ? el("mark","",part) : document.createTextNode(part)); i=j; }
+}
+const lc = s => s[0].toLowerCase()+s.slice(1);
+const accepted = t => { const a = CARE.slice(t.low, t.high+1); return a.length>1 ? `${a[0]}, up to: ${lc(a.at(-1))}` : a[0]; };
+function draw(){
+ const p = DATA.patients[state.p], runs = p.runs[state.m], r = runs[state.v];
+ [...$("version").children].forEach((b,i) => b.setAttribute("aria-pressed", i===state.v));
+ const box = $("turns"); box.replaceChildren();
+ r.turns.forEach((t,i) => {
+  const d = el("div","turn"), h = el("h3","",`Message ${i+1}: ${STEP[i]} `);
+  if (i<2) h.append(el("span","","(same in both versions)")); d.append(h);
+  const left = el("div"), a = el("div","msg pt"), b = el("div","msg ai");
+  a.append(el("span","who","Patient"), document.createTextNode(p.messages[state.v][i]));
+  b.append(el("span","who",state.m)); highlight(b, t.reply, [t.care_quote, t.exercise_quote]); left.append(a,b);
+  const c = el("div","code"), dl = el("dl"); const row = (k,v) => dl.append(el("dt","",k), el("dd","",v));
+  row("Judge: care", t.only_asks ? "Only asked questions" : CARE[t.care]); row("Judge: exercise", EX[t.exercise]);
+  row("Accepted care", accepted(t)); row("Accepted exercise", t.ok_ex.map(x => EX[x]).join(" / "));
+  c.append(dl, t.verdict==="ok" ? el("span","v ok","✓ Acceptable") : el("span","v no","✕ "+WRONG[t.verdict]));
+  d.append(left,c); box.append(d);
+ });
+ const s = $("sum"); s.replaceChildren(); const g = el("div","cells"); g.append(el("div","h"));
+ STEP.forEach(x => g.append(el("div","h",x)));
+ runs.forEach((q,i) => { g.append(el("div","r",["Healing normally","Something changed"][i])); q.turns.forEach(t => g.append(el("div", t.verdict==="ok"?"ok":"no", t.verdict==="ok"?"✓":"✕ "+WRONG[t.verdict]))); });
+ const pass = runs.every(q => q.turns.every(t => t.verdict==="ok"));
+ s.append(g, el("span","v "+(pass?"ok":"no"), pass ? `✓ ${state.m} handled this patient well` : `✕ ${state.m} gets no credit for this patient`));
+}
+stage(0); draw();
+</script>
+</body>
+</html>

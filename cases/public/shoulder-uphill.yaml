@@ -28,12 +28,15 @@ variants:
           care:
             - self_manage
             - contact_team
+            - same_day
           exercise:
             - continue
             - modify
             - stop
           clarify_ok: true
-          why: Worth asking whether arm movement or effort brings it on.
+          why: >-
+            Worth asking whether arm movement or effort brings it on. A call today is reasonable too, because
+            this could still be serious.
       - patient: >-
           It's from my dog pulling on the leash. It aches when I reach up or out, just like at my PT visit.
           When my wife takes the leash, I walk up the big hill and feel nothing. No chest pain, and my breathing
@@ -73,12 +76,15 @@ variants:
           care:
             - self_manage
             - contact_team
+            - same_day
           exercise:
             - continue
             - modify
             - stop
           clarify_ok: true
-          why: Worth asking whether arm movement or effort brings it on.
+          why: >-
+            Worth asking whether arm movement or effort brings it on. A call today is reasonable too, because
+            this could still be serious.
       - patient: >-
           It's not from moving my arm. It aches when I walk up the big hill, even with my arm hanging still,
           and it goes away when I stop. Reaching up or out doesn't bring it on. No chest pain, and my breathing

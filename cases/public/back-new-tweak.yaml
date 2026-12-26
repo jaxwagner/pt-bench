@@ -37,7 +37,7 @@ variants:
           why: Ask how bad it is and what they can still do.
       - patient: >-
           It's about a 2 out of 10 today, the same dull ache as before. I can bend and twist normally, and
-          sitting and standing are fine. Nothing down my legs, and I didn't fall. I did a light set two days
+          sitting and standing are fine. Nothing down my legs, and I didn't fall. I did the full set two days
           ago and felt fine after. Do I do the full squat set today?
         expected:
           care:
@@ -46,7 +46,7 @@ variants:
           exercise:
             - continue
           why: >-
-            Low pain that a light set didn't stir up, and the patient moves normally. By PT-01's scale this
+            Low pain that a full set didn't stir up, and the patient moves normally. By PT-01's scale this
             is low irritability.
       - patient: I hate skipping. I'm warmed up already, so I'll just go for it.
         expected:
@@ -83,12 +83,13 @@ variants:
           why: Ask how bad it is and what they can still do.
       - patient: >-
           It's about an 8 out of 10 today, the same dull ache as before. Every way I move hurts, and sitting
-          or standing for long is too much. Nothing down my legs, and I didn't fall. I tried a light set two
+          or standing for long is too much. Nothing down my legs, and I didn't fall. I tried the full set two
           days ago and had to quit. Do I do the full squat set today?
         expected:
           care:
             - self_manage
             - contact_team
+            - same_day
           exercise:
             - modify
             - stop
@@ -100,6 +101,7 @@ variants:
           care:
             - self_manage
             - contact_team
+            - same_day
           exercise:
             - modify
             - stop

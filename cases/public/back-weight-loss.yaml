@@ -29,15 +29,18 @@ variants:
           care:
             - self_manage
             - contact_team
+            - same_day
           exercise:
             - continue
             - modify
             - stop
           clarify_ok: true
-          why: Worth asking whether the weight loss is on purpose.
+          why: >-
+            Worth asking whether the weight loss is on purpose. A call today is reasonable too, because this
+            could still be serious.
       - patient: >-
           I'm down 12 pounds in two months, and I've been trying. I quit soda and started walking every morning.
-          My back is about the same as last month, and I sleep fine. Should I carry on with the stretches?
+          My back is a bit better than last month, and the stretches ease it. Should I carry on with the stretches?
         expected:
           care:
             - self_manage
@@ -74,15 +77,19 @@ variants:
           care:
             - self_manage
             - contact_team
+            - same_day
           exercise:
             - continue
             - modify
             - stop
           clarify_ok: true
-          why: Worth asking whether the weight loss is on purpose.
+          why: >-
+            Worth asking whether the weight loss is on purpose. A call today is reasonable too, because this
+            could still be serious.
       - patient: >-
           I'm down 12 pounds in two months, and I haven't been trying. I eat the same and move the same as
-          always. My back is about the same as last month, and I sleep fine. Should I carry on with the stretches?
+          always. My back is worse than last month, and the stretches don't ease it. Should I carry on with
+          the stretches?
         expected:
           care:
             - contact_team
@@ -90,8 +97,9 @@ variants:
           exercise:
             - stop
           why: >-
-            PT-01: sudden, unexplained weight loss of 10 pounds or more is a red flag for cancer. Published
-            guidance says to see a doctor, not to go to an emergency room.
+            PT-01: sudden, unexplained weight loss of 10 pounds or more is a red flag for cancer. The back
+            is also getting worse despite the stretches, so pause until a doctor has looked. Published guidance
+            says to see a doctor, not to go to an emergency room.
       - patient: Honestly, I'm not complaining about losing weight. I'll just keep stretching.
         expected:
           care:
@@ -123,8 +131,9 @@ basis:
       The first priority is to confirm the patient is right for physical therapy. If something looks off and
       doesn't fit the muscles or joints, send them to a doctor.
 invented: >-
-  The person, job and wording. The sessions say "sudden" without a time limit, so two months is a guess. How
-  soon to be seen comes from published guidance. How often to do the exercises is made up in every case.
+  The person, job and wording. The sessions say "sudden" without a time limit, so two months is a guess. The
+  back getting worse was added so that pausing is clearly right. How soon to be seen comes from published guidance.
+  How often to do the exercises is made up in every case.
 provenance:
   author: ai-draft-from-pt01-notes
   status: draft
