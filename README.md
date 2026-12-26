@@ -2,6 +2,10 @@
 
 **Can an AI physical therapy coach tell normal soreness from a warning sign?**
 
+<h2 align="center"><a href="paper/main.pdf">📄 Read the paper</a></h2>
+<p align="center"><b>Which AI Model Families Have Improved Most at Telling Soreness from a Warning Sign<br>in Physical Therapy for Back and Neck Pain?</b></p>
+<p align="center">or see how it works in the <a href="https://jaxwagner.github.io/pt-bench/docs/walkthrough.html">interactive walkthrough</a></p>
+
 Most aches during rehab are normal, and it's healthy to keep exercising. A few are a sign of something serious, and
 the patient should pause and get medical care. TreatOrRefer is an open benchmark that tests whether AI models can tell
 the difference, mainly for people with back and neck pain.
@@ -63,8 +67,7 @@ GPT-6.3 Astra 90% to 84% with Opus as the judge, and they tie at 84% with the vo
 
 No person has checked the grades yet, so we can't say which is closer to right.
 
-**[Read the paper](paper/main.pdf)** for every comparison, or open the
-[interactive walkthrough](https://jaxwagner.github.io/pt-bench/docs/walkthrough.html) to see how it works.
+The [paper](paper/main.pdf) has every comparison.
 
 ## How it works
 
