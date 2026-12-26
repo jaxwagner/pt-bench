@@ -11,8 +11,8 @@ the difference.
 > interviews and about 15 hours of paid working sessions in 2025. The therapist is residency-trained, mentors residents
 > and helps decide which referrals are urgent.
 >
-> **Status: first version.** AI helped turn those notes into 12 invented patients. The finished cases still need a
-> physical therapist's sign-off, and no AI model has been scored yet.
+> **Status: first version.** AI helped turn that knowledge into 12 invented patients. Still open: how fast some of them need
+> to be seen, and the right neck and shoulder exercises. No AI model has been scored yet.
 
 ## How it works
 
@@ -127,9 +127,9 @@ It's built on [Inspect](https://inspect.aisi.org.uk/), the open evaluation frame
 
 ## Known limits
 
-- **Final sign-off is pending.** The clinical content comes from a physical therapist, but the finished cases haven't been
-  reviewed yet. Each needs two clinicians to agree before it's marked final.
-- **One expert so far.** A second physical therapist would show where good clinicians differ.
+- **Some details are still open.** The warning signs come from a physical therapist. AI wrote the patient stories, the harmless
+  versions, and the neck and shoulder exercises.
+- **One expert so far.** Next, a second physical therapist should answer independently, to show where good clinicians differ.
 - **Small.** With 12 patients, a score of 50% could be off by about 28 points either way.
 - **Fixed script.** The patient's next message doesn't respond to what the model asked.
 - **Invented patients, in English, with US care in mind.**
