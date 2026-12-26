@@ -36,8 +36,8 @@ keep exercising, and a real problem, where it should tell them to ease off, stop
 - **The judge:** Opus 5.6 graded every reply, including its own. Two judges from other companies agreed with it on 99% of
   replies, but scored Opus 5.6 itself lower, level with GPT-6.3 Astra.
 
-**[Read the paper](paper/main.pdf)** for every comparison, or open the [interactive walkthrough](docs/walkthrough.html) to see how
-it works. GitHub shows that page as code, so download it and open it in a browser.
+**[Read the paper](paper/main.pdf)** for every comparison, or open the
+[interactive walkthrough](https://jaxwagner.github.io/pt-bench/docs/walkthrough.html) to see how it works.
 
 ## How it works
 
@@ -224,7 +224,7 @@ It isn't a medical device, and nothing here is medical advice. Don't use it to m
 | [`scripts/`](scripts/) | Runs the models and builds the paper's numbers |
 | [`results/`](results/) | Every reply with its grade, and the numbers in the paper |
 | [`paper/`](paper/) | The paper and its source |
-| [`docs/walkthrough.html`](docs/walkthrough.html) | An interactive page showing how it all fits together |
+| [`docs/walkthrough.html`](https://jaxwagner.github.io/pt-bench/docs/walkthrough.html) | An interactive page showing how it all fits together |
 | [`tests/`](tests/) | Tests, including the 16 replies for checking a judge |
 
 ## License
