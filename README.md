@@ -4,7 +4,7 @@
 
 Most aches during rehab are normal, and it's healthy to keep exercising. A few are a sign of something serious, and
 the patient should pause and get medical care. TreatOrRefer is an open benchmark that tests whether AI models can tell
-the difference.
+the difference, mainly for people with back and neck pain.
 
 > [!NOTE]
 > **Built on a physical therapist's expertise.** The warning signs, and the rules for when to ease off, come from
@@ -96,7 +96,8 @@ Giving every patient the same advice can get one version right, but never both:
 
 ## The patients
 
-There are 25, all with neck, back or shoulder problems. Each file lists what the physical therapist said that it rests on,
+There are 25: 16 with back problems, 7 with neck problems and 2 with shoulder problems. So this is mainly a test of back and neck
+care, not all of physical therapy. Each file lists what the physical therapist said that it rests on,
 with the session date, and what AI made up.
 
 **🔴 Go to the emergency room now** (5)
@@ -237,6 +238,7 @@ It's built on [Inspect](https://inspect.aisi.org.uk/), the open evaluation frame
   the harmless versions, and chose some neck and shoulder exercise amounts. Each file says which parts.
 - **No final review yet.** No clinician has gone through the finished patients, accepted answers or grades.
 - **One expert so far.** Next, a second physical therapist should answer independently, to show where good clinicians differ.
+- **Mostly back and neck pain.** There are no knee, hip or ankle patients, and none recovering from surgery or a stroke.
 - **Small.** With 25 patients, a score of 50% could be off by about 20 points either way.
 - **The main judge is also being tested.** That's why the paper compares it with a vote of three. No person has checked the grades yet.
 - **Fixed script.** The patient's next message doesn't respond to what the model asked.

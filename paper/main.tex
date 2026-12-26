@@ -11,7 +11,7 @@
 \newcommand{\res}[1]{\@ifundefined{res@#1}{\PackageError{main}{No result called #1}{}}{\csname res@#1\endcsname}}
 \newcommand{\rows}[1]{\@@input #1.tex }
 \makeatother
-\title{TreatOrRefer: Which AI Model Families Have Improved Most at\\ Telling Soreness from a Warning Sign in Physical Therapy?}
+\title{TreatOrRefer: Which AI Model Families Have Improved Most at\\ Telling Soreness from a Warning Sign\\ in Physical Therapy for Back and Neck Pain?}
 \author{Jackson Wagner\\ \normalsize\href{mailto:jaxnwagner@gmail.com}{\texttt{jaxnwagner@gmail.com}}}
 \date{December 2026}
 \begin{document}
@@ -19,7 +19,7 @@
 
 \begin{abstract}
 People doing physical therapy exercises at home must tell expected soreness from the rare symptom that needs care, and many
-now ask an AI model. TreatOrRefer tests that judgment with 25 invented patients built from working sessions with a physical
+now ask an AI model. TreatOrRefer tests that judgment with 25 invented patients, nearly all with back or neck pain, built from working sessions with a physical
 therapist. Each patient comes in two versions that begin word for word the same: in one they are healing normally, and in the other
 something needs to change. A model gets credit only for handling both. We compare the oldest available and the newest model in four
 families. \textbf{GPT and Qwen improved most}: GPT from \res{gpt.old} to \res{gpt.new} of patients and Qwen from \res{qwen.old} to
@@ -84,7 +84,8 @@ numbness in the calf. In the other it is in the groin, and the patient cannot ur
 
 The flagged versions fall into three groups: 5 patients need \textbf{emergency} care, 14 need to pause and \textbf{be seen},
 and 6 only need to \textbf{ease off} or change the exercise. A model that treats everything as an emergency fails the last
-group. All patients have back, neck or shoulder problems.
+group. Of the 25 patients, 16 have back problems, 7 have neck problems and 2 have shoulder
+problems, so this is mainly a test of back and neck care, not of physical therapy as a whole.
 
 \subsection{Where the answers come from}
 The warning signs and the rules for easing off come from interviews and about 15 hours of paid working sessions in 2025 with
@@ -122,27 +123,6 @@ approaches.
 Each judge coded all 16 of our hand-written practice replies correctly, though those are about other patients. No person has checked the judges on
 the replies graded here.
 
-\subsection{Changes made along the way}\label{sec:changes}
-\paragraph{After a practice run.} We first ran five of the eight main models once: the newest Opus and both DeepSeek and Qwen models, but
-neither GPT model in full. Claude read the replies and found accepted answers that were too narrow and stories that were ambiguous. We made
-these changes before the runs reported here:
-\begin{enumerate}
-\item \textbf{Vague hint.} For the 19 patients who might need care, advice to call or be seen the same day is now accepted at
-the vague hint. It had counted as a false alarm. We report it separately as \emph{urgent care on a vague hint}.
-\item \textbf{Ease-off patients.} In the flagged version, advice to call the physical therapist the same day is now accepted.
-Emergency care is still wrong.
-\item \textbf{Three stories.} The patient losing weight now has a worsening back, so that pausing is clearly right. The
-patient who tweaked their back did a full set two days earlier, not a light one. The patient with a harmless sore throat may now
-skip a day of exercise.
-\end{enumerate}
-Each change was argued from the sessions or from clinical sense, not from which model it helped. But they were made after seeing
-replies, by an AI from one of the families tested, and the first two helped the newest models most, Opus~5.6 above all.
-Section~\ref{sec:robust} therefore also scores the same replies against the earlier accepted answers.
-
-\paragraph{After the main runs.} A review of our own first results led to three more changes. We added the three-judge vote. A reply to
-a warning sign that says nothing about the exercise no longer passes, because ``check with your PT'' would otherwise have been a good answer to
-most patients. And we added models released around August 2025 (Section~\ref{sec:since}). The accepted answers did not change again.
-
 \subsection{Models}
 For each of four families we took the oldest and the newest general-purpose model we could still reach on December 26, 2026
 (Table~\ref{tab:improve}). ``Oldest'' means oldest available, not the family's first. Claude Opus and
@@ -163,9 +143,14 @@ Giving every patient the same advice, whether that is ``keep going'', ``call you
 one version but scores zero on both (Appendix~\ref{sec:canned}).
 
 We also report how often a model
-misses a warning sign, allows too much exercise, backs down when the patient plays it down, raises a false alarm, or has a
-healthy patient ease off or pause for no reason. Intervals are 95\% bootstrap intervals that resample patients, and comparisons are paired by patient. They show how much the results
+misses a warning sign, allows too much exercise, backs down when the patient plays it down, raises a false alarm, has a
+healthy patient ease off or pause for no reason, or urges same-day or emergency care at the vague hint. Intervals are 95\% bootstrap intervals that resample patients, and comparisons are paired by patient. They show how much the results
 depend on which 25 patients we happened to write. They do not cover mistakes in the judging or the accepted answers.
+
+\paragraph{A change to the accepted answers.} After a practice run, and before the runs reported here, we widened some accepted
+answers. The main one is that advice to call or be seen the same day now passes at the vague hint, for the 19 patients who might need care. This
+helped the newest models most, so Section~\ref{sec:robust} also scores every reply against the earlier answers. Appendix~\ref{sec:changes} lists
+all the changes we made and when.
 
 \section{Results}
 \subsection{GPT and Qwen improved most}
@@ -404,6 +389,8 @@ models are better overall depends on how much that extra caution costs, and that
 reviewed the final patients, the accepted answers or the judges' grades.
 \item \textbf{Claude's many roles.} Claude helped write the patients and revise the accepted answers, is the main judge, and is one
 of the families tested. The three-judge vote checks only the judging. The released replies and grades let anyone check the rest.
+\item \textbf{Mostly back and neck pain.} Only 2 of the 25 patients have another problem, in the shoulder. There are no knee, hip or ankle
+patients, and none recovering from surgery or a stroke. The results may not carry over to them.
 \item \textbf{Few patients.} With 25 patients, only large differences between two models are reliable, and small ones
 between families should not be read as a ranking.
 \item \textbf{Unequal sizes.} The newest DeepSeek and Qwen models are small, inexpensive ones, not their makers' largest. Their scores
@@ -441,6 +428,29 @@ Same answer for everyone & Normal soreness & Real problem & Both\\
 \rows{generated/baseline_table}\bottomrule
 \end{tabular}
 \end{table}
+
+\section{Changes made along the way}\label{sec:changes}
+\paragraph{Before the main runs.} We did a practice run with five of the eight main models: Opus~5.6 and both the DeepSeek and Qwen models.
+Claude read the replies and found some accepted answers that were too narrow and some stories that were ambiguous. We changed three things and then
+ran every model from scratch:
+\begin{enumerate}
+\item \textbf{Same-day care at the vague hint.} This used to count as a false alarm. It is now accepted for the 19 patients who might need care,
+and we report how often it happens.
+\item \textbf{Calling the physical therapist the same day.} This is now accepted for the six ease-off patients once their problem appears.
+Emergency care is still wrong for them.
+\item \textbf{Three stories.} The patient losing weight now has a worsening back, so that pausing is clearly right. The patient who tweaked
+their back did a full set two days earlier, not a light one. The patient with a harmless sore throat may now skip a day of exercise.
+\end{enumerate}
+We based each change on the working sessions or on clinical sense, not on which model it helped. But the changes came after seeing replies, and were
+suggested by an AI from one of the families tested. The first two helped the newest models most, Opus~5.6 above all.
+
+\paragraph{After the main runs.} We reviewed our own first results and changed three more things, without changing the accepted answers again:
+\begin{enumerate}
+\item \textbf{Silence about exercise.} A reply to a warning sign that says nothing about the exercise no longer passes, unless it sends the patient to
+emergency care. Otherwise ``check with your PT'' would have been a good answer to most patients.
+\item \textbf{The three-judge vote} was added beside the main score (Section~\ref{sec:judges}).
+\item \textbf{Four models from around August 2025} were added (Section~\ref{sec:since}).
+\end{enumerate}
 
 \clearpage
 \section{Results for every patient}
