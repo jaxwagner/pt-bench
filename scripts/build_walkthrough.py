@@ -4,6 +4,8 @@ import gzip
 import json
 from pathlib import Path
 
+from grades import PANEL, graded_by_panel, key, saved
+
 from treatorrefer import cases
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -15,6 +17,7 @@ rows = [
     for x in gzip.decompress((ROOT / "results" / "replies.jsonl.gz").read_bytes()).splitlines()
 ]
 families = {f.id: f for f in cases.load()}
+judges = [saved(n) for n in PANEL]
 patients = []
 for fid in SHOW:
     f, runs = families[fid], {}
@@ -27,6 +30,8 @@ for fid in SHOW:
             {**{k: t[k] for k in KEEP}, "ok_ex": list(e.expected.exercise), "reply": text}
             for t, e, text in zip(rec["turns"], f.variants[i].turns, r["replies"], strict=True)
         ]
+        for t, v in zip(turns, graded_by_panel(key(r), judges)["turns"], strict=True):
+            t["vote"] = {k: v[k] for k in ("verdict", "exercise")}
         runs.setdefault(r["model"], [None, None])[i] = {"turns": turns}
     messages = [[t.patient for t in v.turns] for v in f.variants]
     patients.append({"title": f.title, "messages": messages, "runs": runs})

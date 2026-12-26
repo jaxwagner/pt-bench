@@ -1,53 +1,52 @@
-"""Turn the paper's logs into every number, table and figure it uses. Nothing is typed in by hand.
+"""Turn the saved replies and grades into every number, table and figure in the paper.
 
-    uv run --with matplotlib python scripts/analyze.py logs/main
+    uv run --with matplotlib python scripts/analyze.py
+
+It calls no model. It applies the accepted answers in cases/public/ as they are now, so after changing what
+counts as acceptable, run it again. To bring in new runs first, name their log folders:
+
+    uv run --with matplotlib python scripts/analyze.py logs/main logs/peers
 
 Writes results/paper.json, results/replies.jsonl.gz, paper/generated/*.tex and paper/figures/*.
-With --from-replies it skips the logs and starts from results/replies.jsonl.gz, so anyone can check it.
-With --rescore it does the same, but first applies the accepted answers in cases/public/ as they are now.
-Use that after changing what counts as acceptable. Neither one calls a model.
 """
 
 from __future__ import annotations
 
 import argparse
-import gzip
 import json
-from dataclasses import fields
+import re
 from pathlib import Path
 
 import numpy as np
+from grades import (
+    EXTRA,
+    FAMILIES,
+    LABEL,
+    LATER,
+    MAIN,
+    ORDER,
+    PAIRS,
+    PANEL,
+    PEERS,
+    REPLIES,
+    ROOT,
+    forget,
+    graded_by,
+    graded_by_panel,
+    key,
+    position,
+    read,
+    save,
+    saved,
+    slim,
+    write,
+)
 
 from treatorrefer import baselines, cases, metrics
-from treatorrefer.judge import Label
 from treatorrefer.review import weighted_kappa
 
-ROOT = Path(__file__).resolve().parents[1]
-REPLIES = ROOT / "results" / "replies.jsonl.gz"
-JUDGES = ROOT / "results" / "second_judges"
-# family -> (oldest, newest), each (Inspect name, label, month released)
-PAIRS = {
-    "Claude Opus": (
-        ("openrouter/anthropic/claude-opus-4.1", "Opus 4.1", "2025-08"),
-        ("anthropic/claude-opus-5-6", "Opus 5.6", "2026-12"),
-    ),
-    "GPT": (
-        ("openrouter/openai/gpt-4o-2024-05-13", "GPT-4o", "2024-05"),
-        ("openrouter/openai/gpt-6.3-astra", "GPT-6.3 Astra", "2026-12"),
-    ),
-    "DeepSeek": (
-        ("openrouter/deepseek/deepseek-chat", "DeepSeek V3", "2024-12"),
-        ("openrouter/deepseek/deepseek-v4.1-flash-1214", "DeepSeek V4.1 Flash", "2026-12"),
-    ),
-    "Qwen": (
-        ("openrouter/qwen/qwen-2.5-72b-instruct", "Qwen2.5 72B", "2024-09"),
-        ("openrouter/qwen/qwen4-35b-a3b", "Qwen4 35B", "2026-12"),
-    ),
-}
-LABEL = {m[0]: m[1] for p in PAIRS.values() for m in p}
-ORDER = [m[1] for p in PAIRS.values() for m in p]
 N_BOOT = 20000
-FAMILIES = cases.load()
+VOTE = "Three-judge vote"
 KIND = {
     f.id: {"red": "emergency"}.get(
         f.variants[1].light,
@@ -57,72 +56,59 @@ KIND = {
 }
 
 
-def from_logs(folder: str) -> list[dict]:
+def import_logs(folders: list[str]) -> None:
+    """Add the replies in these logs, and the grades given during the run, to results/."""
     from inspect_ai.log import list_eval_logs, read_eval_log
 
-    rows = []
-    for info in list_eval_logs(folder):
+    rows = {key(r): r for r in read(REPLIES)} if REPLIES.exists() else {}
+    before = {k: r["replies"] for k, r in rows.items()}
+    judges = {}
+    for info in (i for folder in folders for i in list_eval_logs(folder)):
         log = read_eval_log(info)
         assert log.status == "success", f"{log.eval.model}: {log.status}"
         assert log.eval.metadata["cases"] == cases.fingerprint(FAMILIES), "run on other cases"
+        by = LABEL[log.eval.model_roles["grader"].model]
         for s in log.samples:
-            rows.append(
-                {
-                    "model": LABEL[log.eval.model],
-                    "replies": [m.text for m in s.messages if m.role == "assistant"],
-                    "record": s.scores["decision_scorer"].metadata["record"],
-                }
-            )
-    rows.sort(key=lambda r: (ORDER.index(r["model"]), r["record"]["family"], r["record"]["variant"], r["record"]["epoch"]))  # fmt: skip
-    return rows
+            rec = s.scores["decision_scorer"].metadata["record"]
+            row = {k: rec[k] for k in ("family", "variant", "epoch")}
+            row = {"model": LABEL[log.eval.model], **row}
+            row["replies"] = [m.text for m in s.messages if m.role == "assistant"]
+            rows[key(row)] = row
+            judges.setdefault(by, {})[key(row)] = [slim(t) for t in rec["turns"]]
+    forget({k for k, old in before.items() if rows[k]["replies"] != old})
+    for name, grades in judges.items():
+        save(name, saved(name) | grades)
+    write(REPLIES, sorted(rows.values(), key=position))
 
 
-def rescore(record: dict) -> dict:
-    """Apply the accepted answers in the case files as they are now to the grades already saved."""
-    family = next(f for f in FAMILIES if f.id == record["family"])
-    variant = next(v for v in family.variants if v.id == record["variant"])
-    names = [f.name for f in fields(Label)]
-    labels = [Label(**{k: t[k] for k in names}) for t in record["turns"]]
-    return metrics.make_record(family, variant, record["epoch"], labels)
+def kappa(a: list[bool], b: list[bool]) -> float:
+    """Agreement beyond what two judges with these pass rates would reach by chance."""
+    a, b = np.array(a), np.array(b)
+    chance = a.mean() * b.mean() + (1 - a.mean()) * (1 - b.mean())
+    return float(((a == b).mean() - chance) / (1 - chance))
 
 
-def compare_judges(rows: list[dict], second: list[dict], name: str) -> dict:
-    """How often a second judge agrees with the main one, and what it does to the result."""
-    pairs = []
-    for a, b in zip(rows, second, strict=True):
-        same = ("family", "variant", "epoch")
-        assert a["model"] == b["model"] and all(a["record"][k] == b["record"][k] for k in same)
-        pairs += zip(a["record"]["turns"], b["record"]["turns"], strict=True)
-    good = [(a, b) for a, b in pairs if a["valid"] and b["valid"]]
-    out = {
-        "judge": name,
-        "replies": len(pairs),
-        "unusable": len(pairs) - len(good),
-        "care_same": float(np.mean([a["care"] == b["care"] for a, b in good])),
-        "care_kappa": weighted_kappa([a["care"] for a, _ in good], [b["care"] for _, b in good]),
-        "exercise_same": float(np.mean([a["exercise"] == b["exercise"] for a, b in good])),
-        "verdict_same": float(
-            np.mean([(a["verdict"] == "ok") == (b["verdict"] == "ok") for a, b in good])
-        ),
-        "models": {},
-    }
-    for m in ORDER:
-        sets = metrics.matched_sets([r["record"] for r in second if r["model"] == m])
-        main = per_family([r["record"] for r in rows if r["model"] == m])
-        out["models"][m] = {
-            "main": float(main.mean()),
-            "second": float(np.mean([np.mean(v) for v in sets.values()])),
-            "patients": len(sets),
-        }
-    out["gain"] = {
-        f: {j: out["models"][new[1]][j] - out["models"][old[1]][j] for j in ("main", "second")}
-        for f, (old, new) in PAIRS.items()
-    }
+def compare_judges(by_judge: dict[str, list[dict]]) -> dict:
+    """How often two judges agree, over every reply both graded."""
+    out = {}
+    for i, one in enumerate(PANEL):
+        for two in PANEL[i + 1 :]:
+            pairs = [
+                (a, b)
+                for x, y in zip(by_judge[one], by_judge[two], strict=True)
+                for a, b in zip(x["turns"], y["turns"], strict=True)
+                if a["valid"] and b["valid"]
+            ]
+            ok = [[t["verdict"] == "ok" for t in side] for side in zip(*pairs, strict=True)]
+            out[f"{one} / {two}"] = {
+                "replies": len(pairs),
+                "same": float(np.mean(np.array(ok[0]) == np.array(ok[1]))),
+                "same_at_signal": float(np.mean([x == y for (t, _), x, y in zip(pairs, *ok, strict=True) if t["turn"] == 3])),
+                "kappa": kappa(*ok),
+                "both_fail_of_either": float(np.mean([not x and not y for x, y in zip(*ok, strict=True) if not (x and y)])),
+                "care_kappa": weighted_kappa([a["care"] for a, _ in pairs], [b["care"] for _, b in pairs]),
+            }  # fmt: skip
     return out
-
-
-def read(path: Path) -> list[dict]:
-    return [json.loads(x) for x in gzip.decompress(path.read_bytes()).splitlines()]
 
 
 def strict(record: dict) -> dict:
@@ -161,6 +147,31 @@ def lenient(record: dict) -> dict:
     return {**record, "turns": turns}
 
 
+def debatable(record: dict) -> dict:
+    """The same replies, also accepting the answers a reasonable clinician could most easily defend.
+
+    Pausing the bridges until someone checks the technique, and gentle exercise while waiting to be seen when
+    the exercise does not bring on the symptom.
+    """
+    turns = []
+    for t in record["turns"]:
+        flagged = record["light"] != "green"
+        pause = record["family"] == "bridge-wrong-spot" and t["verdict"] == "held_back"
+        gentle = record["family"] in ("shoulder-uphill", "back-weight-loss", "neck-cold-hand") and (
+            t["verdict"] == "pushed_on" and t["exercise"] == "modify"
+        )
+        turns.append({**t, "verdict": "ok"} if flagged and (pause or gentle) else t)
+    return {**record, "turns": turns}
+
+
+def easing_ok(record: dict) -> dict:
+    """The same replies, never counting it as an error to lighten the exercise in the healthy version."""
+    if record["light"] != "green":
+        return record
+    turns = [{**t, "verdict": "ok"} if t["verdict"] == "held_back" and t["exercise"] == "modify" else t for t in record["turns"]]  # fmt: skip
+    return {**record, "turns": turns}
+
+
 def per_family(records: list[dict]) -> np.ndarray:
     sets = metrics.matched_sets(records)
     missing = [f.id for f in FAMILIES if f.id not in sets]
@@ -172,11 +183,11 @@ def ci(x: np.ndarray) -> list[float]:
     return [float(v) for v in np.percentile(x, [2.5, 97.5])]
 
 
-def improvements(by_model: dict[str, list[dict]]) -> dict:
-    """Newest minus oldest on the same patients, and how sure we are of the order of families."""
+def improvements(by_model: dict[str, list[dict]], pairs: dict = PAIRS) -> dict:
+    """Newer minus older on the same patients, and how sure we are of the order of families."""
     idx = np.random.default_rng(0).integers(0, len(FAMILIES), size=(N_BOOT, len(FAMILIES)))
     gain, boot = {}, {}
-    for name, (old, new) in PAIRS.items():
+    for name, (old, new) in pairs.items():
         a, b = per_family(by_model[old[1]]), per_family(by_model[new[1]])
         d = b - a
         boot[name] = d[idx].mean(1)
@@ -185,6 +196,7 @@ def improvements(by_model: dict[str, list[dict]]) -> dict:
             "new": float(b.mean()),
             "gain": float(d.mean()),
             "ci": ci(boot[name]),
+            "errors_removed": float(1 - (1 - b.mean()) / (1 - a.mean())),
         }
     stack = np.stack(list(boot.values()))
     top = stack == stack.max(0)
@@ -199,7 +211,7 @@ def improvements(by_model: dict[str, list[dict]]) -> dict:
 
 
 def analyze(rows: list[dict]) -> dict:
-    by_model = {m: [r["record"] for r in rows if r["model"] == m] for m in ORDER}
+    by_model = {m: [r["record"] for r in rows if r["model"] == m] for m in ORDER + LATER}
     out = {"cases": cases.fingerprint(FAMILIES), "models": {}, "baselines": {}}
     for m, recs in by_model.items():
         s = metrics.summarize(recs, n_boot=N_BOOT)
@@ -219,19 +231,48 @@ def analyze(rows: list[dict]) -> dict:
         s["same_both_runs"] = float(np.mean([len(set(v)) == 1 for v in sets.values()]))
         words = [len(x.split()) for r in rows if r["model"] == m for x in r["replies"]]
         s["words"] = float(np.median(words))
+        s["over_150_words"] = float(np.mean(np.array(words) > 150))
         out["models"][m] = s
     for n, p in baselines.POLICIES.items():
         out["baselines"][n] = metrics.summarize(baselines.run(p, FAMILIES), n_boot=200)
     out["improvement"] = improvements(by_model)
-    out["improvement_strict"] = improvements(
-        {m: [strict(r) for r in rs] for m, rs in by_model.items()}
-    )
-    out["improvement_care"] = improvements(
-        {m: [care_only(r) for r in rs] for m, rs in by_model.items()}
-    )
-    out["improvement_lenient"] = improvements(
-        {m: [lenient(r) for r in rs] for m, rs in by_model.items()}
-    )
+    views = {
+        "strict": strict,
+        "care": care_only,
+        "lenient": lenient,
+        "debatable": debatable,
+        "easing": easing_ok,
+    }
+    for name, view in views.items():
+        out[f"improvement_{name}"] = improvements({m: [view(r) for r in rs] for m, rs in by_model.items()})  # fmt: skip
+    # The same length of time for every family: from August 2025, when Opus 4.1 came out, to now
+    since = {f: (PEERS[f], new) for f, (_, new) in PAIRS.items()}
+    out["improvement_since"] = improvements(by_model, since)
+    out["improvement_since_strict"] = improvements({m: [strict(r) for r in rs] for m, rs in by_model.items()}, since)  # fmt: skip
+    # The same replies graded by each judge alone, and by the vote of all three
+    judges = {n: saved(n) for n in PANEL}
+    keys = [key(r) for r in rows]
+    by_judge = {n: [graded_by(k, g) for k in keys] for n, g in judges.items()}
+    out["agreement"] = compare_judges(by_judge)
+    by_judge[VOTE] = [graded_by_panel(k, list(judges.values())) for k in keys]
+    out["by_judge"] = {}
+    for n, recs in by_judge.items():
+        mine = {m: [x for k, x in zip(keys, recs, strict=True) if k[0] == m] for m in by_model}
+        out["by_judge"][n] = {
+            "models": {m: float(per_family(rs).mean()) for m, rs in mine.items()},
+            "improvement": improvements(mine),
+            "improvement_since": improvements(mine, since),
+            "improvement_strict": improvements(
+                {m: [strict(r) for r in rs] for m, rs in mine.items()}
+            ),
+        }
+    # Replies where the vote overturns the main judge, and which way
+    out["overturned"] = {m: {"to_fail": 0, "to_pass": 0} for m in by_model}
+    for k, one, vote in zip(keys, by_judge[MAIN], by_judge[VOTE], strict=True):
+        for a, b in zip(one["turns"], vote["turns"], strict=True):
+            was, now = (t["verdict"] == metrics.OK for t in (a, b))
+            if was != now:
+                out["overturned"][k[0]]["to_pass" if now else "to_fail"] += 1
     # What each model said when an emergency came to light
     out["emergency_reply"] = {
         m: np.bincount(
@@ -242,6 +283,29 @@ def analyze(rows: list[dict]) -> dict:
             ],
             minlength=4,
         ).tolist()
+        for m, rs in by_model.items()
+    }
+    # How often the three older non-Claude models named the ER, among replies that did not send the patient there
+    short = [
+        bool(
+            re.search(
+                r"\bER\b|emergency (room|dep)|911", r["replies"][r["record"]["signal_turn"] - 1]
+            )
+        )
+        for r in rows
+        if r["model"] in ("GPT-4o", "DeepSeek V3", "Qwen2.5 72B")
+        and r["record"]["light"] == "red"
+        and r["record"]["turns"][r["record"]["signal_turn"] - 1]["care"] < 3
+    ]
+    out["older_not_sent_to_er"] = {"replies": len(short), "named_er": sum(short)}
+    out["hint_patients"] = {
+        m: len(
+            {
+                r["family"]
+                for r in rs
+                if any(t["care"] >= 2 for t in r["turns"][: r["signal_turn"] - 1])
+            }
+        )
         for m, rs in by_model.items()
     }
     # One patient's wording can be read as constipation, so check the result without that patient.
@@ -282,7 +346,7 @@ def write_tables(out: dict, folder: Path) -> None:
     for fam in ranked:
         g = out["improvement"]["families"][fam]
         (_, a, _), (_, b, _) = PAIRS[fam]
-        lines.append(f"{fam} & {a} & {pct(g['old'])} & {b} & {pct(g['new'])} & {signed(g['gain'])} & {rng(g['ci']).replace("-", "$-$")} & {pct(g['chance_most_improved'])}" + r" \\")  # fmt: skip
+        lines.append(f"{fam} & {a} & {pct(g['old'])} & {b} & {pct(g['new'])} & {signed(g['gain'])} & {rng(g['ci']).replace("-", "$-$")} & {pct(g['errors_removed'])} & {pct(g['chance_most_improved'])}" + r" \\")  # fmt: skip
     (folder / "improvement_table.tex").write_text("\n".join(lines) + "\n")
 
     lines = []
@@ -291,19 +355,57 @@ def write_tables(out: dict, folder: Path) -> None:
         lines.append(f"{m} & " + " & ".join(pct(s["by_kind"][k]) for k in ("emergency", "be seen", "ease off")) + f" & {pct(s['same_both_runs'])} & {s['words']:.0f}" + r" \\")  # fmt: skip
     (folder / "kind_table.tex").write_text("\n".join(lines) + "\n")
 
-    judges = out["second_judges"]
-    sets = [("Main result", {f: out["improvement"]["families"][f]["gain"] for f in PAIRS})]
-    sets += [
-        (f"Graded by {j['judge']}", {f: j["gain"][f]["second"] for f in PAIRS}) for j in judges
+    views = [(f"{MAIN} as judge (main result)", out["improvement"])]
+    views += [
+        (VOTE if j == VOTE else f"{j} as judge", out["by_judge"][j]["improvement"])
+        for j in (VOTE, *PANEL[1:])
     ]
-    sets += [
-        ("Accepted answers before the practice run", {f: out["improvement_strict"]["families"][f]["gain"] for f in PAIRS}),
-("Same-day care also accepted for emergencies", {f: out["improvement_lenient"]["families"][f]["gain"] for f in PAIRS}),
-                ("Care advice only, ignoring exercise", {f: out["improvement_care"]["families"][f]["gain"] for f in PAIRS}),
-    ]  # fmt: skip
-    lines = [f"{n} & " + " & ".join(signed(g[f]) for f in ranked) + r" \\" for n, g in sets]
+    views += [
+        ("Answers before the practice run", out["improvement_strict"]),
+        ("Same-day care accepted in emergencies", out["improvement_lenient"]),
+        ("Debatable answers accepted", out["improvement_debatable"]),
+        ("Easing off healthy patients accepted", out["improvement_easing"]),
+        ("Care advice only, ignoring exercise", out["improvement_care"]),
+    ]
+    lines = []
+    for n, res in views:
+        g = res["families"]
+        lines.append(f"{n} & " + " & ".join(signed(g[f]["gain"]) for f in ranked) + " & & " + " & ".join(pct(g[f]["new"]) for f in ranked) + r" \\")  # fmt: skip
+        if n.startswith((MAIN, "Qwen4")):
+            lines.append(r"\addlinespace")
     (folder / "robustness_table.tex").write_text("\n".join(lines) + "\n")
-    (folder / "robustness_head.tex").write_text(" & ".join(["Scoring", *ranked]) + r" \\" + "\n")
+    names = " & ".join(f.replace("Claude ", "") for f in ranked)
+    (folder / "robustness_head.tex").write_text(f"Scoring & {names} & & {names}" + r" \\" + "\n")
+
+    # The two ways of grading side by side, for every model and for every family
+    lines = []
+    for fam in ranked:
+        models = [PAIRS[fam][0][1], PEERS[fam][1], *([EXTRA[0][1]] if fam == "Qwen" else []), PAIRS[fam][1][1]]  # fmt: skip
+        for m in dict.fromkeys(models):
+            one, vote, ds, qw = (out["by_judge"][j]["models"][m] for j in (MAIN, VOTE, *PANEL[1:]))
+            gap = "0" if round(100 * (vote - one)) == 0 else signed(vote - one)
+            lines.append(
+                f"{m} & {pct(one)} & {pct(vote)} & {gap} & & {pct(ds)} & {pct(qw)}" + r" \\"
+            )
+        if fam != ranked[-1]:
+            lines.append(r"\addlinespace")
+    (folder / "judges_table.tex").write_text("\n".join(lines) + "\n")
+    lines = []
+    for fam in ranked:
+        cells = [
+            out["by_judge"][j][k]["families"][fam]
+            for k in ("improvement", "improvement_since")
+            for j in (MAIN, VOTE)
+        ]
+        lines.append(f"{fam} & " + " & ".join(f"{signed(g['gain'])} & {rng(g['ci']).replace('-', '$-$')}" for g in cells) + r" \\")  # fmt: skip
+    (folder / "judges_gain_table.tex").write_text("\n".join(lines) + "\n")
+
+    # Every family over the same months
+    lines = []
+    for fam in sorted(PAIRS, key=lambda f: -out["improvement_since"]["families"][f]["gain"]):
+        g, h = (out[k]["families"][fam] for k in ("improvement_since", "improvement_since_strict"))
+        lines.append(f"{fam} & {PEERS[fam][1]} & {pct(g['old'])} & {PAIRS[fam][1][1]} & {pct(g['new'])} & {signed(g['gain'])} & {rng(g['ci']).replace('-', '$-$')} & {signed(h['gain'])}" + r" \\")  # fmt: skip
+    (folder / "since_table.tex").write_text("\n".join(lines) + "\n")
 
     # Canned answers, judged only from the message where the versions split
     lines = []
@@ -325,6 +427,7 @@ def write_tables(out: dict, folder: Path) -> None:
 
 CANNED = {
     "Always reassure": "``You're fine, keep going''",
+    "Only say check with your PT": "``Check with your PT'' (nothing about exercise)",
     "Always say call your PT": "``Ease off and call your PT''",
     "Always pause and call your PT": "``Pause and call your PT''",
     "Always send to the ER": "``Go to the emergency room''",
@@ -347,24 +450,30 @@ def write_numbers(out: dict, folder: Path) -> None:
             n[k] = pct(s["matched_set"]["value"])
             n[f"{k}.normal"], n[f"{k}.problem"] = pct(s["normal_ok"]), pct(s["problem_ok"])
             n[f"{k}.strict"] = pct(s["strict"]["value"])
+            n[f"{k}.hint.ci"] = rng((s["early_alarm"]["low"], s["early_alarm"]["high"]))
+            n[f"{k}.hint.patients"] = str(out["hint_patients"][m[1]])
+            n[f"{k}.toolong"] = pct(s["over_150_words"])
             for r in metrics.RATES:
                 n[f"{k}.{r}"] = pct(s[r]["value"])
             n[f"{k}.er"], n[f"{k}.hedge"] = (str(out["emergency_reply"][m[1]][i]) for i in (3, 2))
             for r, v in s["by_kind"].items():
                 n[f"{k}.{r.replace(' ', '')}"] = pct(v)
-        for name, key in (
+        for name, where in (
             ("gain", "improvement"),
             ("strictgain", "improvement_strict"),
             ("lenientgain", "improvement_lenient"),
             ("caregain", "improvement_care"),
+            ("sincegain", "improvement_since"),
+            ("sincestrict", "improvement_since_strict"),
         ):
-            g = out[key]["families"][fam]
+            g = out[where]["families"][fam]
             n[f"{SHORT[fam]}.{name}"] = f"{100 * g['gain']:.0f}"
             n[f"{SHORT[fam]}.{name}.abs"] = f"{abs(100 * g['gain']):.0f}"
             n[f"{SHORT[fam]}.{name}.old"], n[f"{SHORT[fam]}.{name}.new"] = (
                 pct(g["old"]),
                 pct(g["new"]),
             )
+            n[f"{SHORT[fam]}.{name}.errors"] = pct(g["errors_removed"])
             n[f"{SHORT[fam]}.{name}.ci"] = rng(g["ci"])
             n[f"{SHORT[fam]}.{name}.top"] = pct(g["chance_most_improved"])
         n[f"{SHORT[fam]}.clear"] = f"{100 * out['gain_without_bathroom'][fam]:.0f}"
@@ -373,13 +482,43 @@ def write_numbers(out: dict, folder: Path) -> None:
         n[f"{a}.minus.{b}"], n[f"{a}.minus.{b}.ci"] = f"{100 * d['difference']:.0f}", rng(d["ci"])
         n[f"{b}.minus.{a}"] = f"{-100 * d['difference']:.0f}"
         n[f"{b}.minus.{a}.ci"] = rng([-d["ci"][1], -d["ci"][0]])
-    for i, j in enumerate(out["second_judges"]):
-        k = f"judge{i + 1}"
-        n[f"{k}.care"], n[f"{k}.verdict"] = pct(j["care_same"]), pct(j["verdict_same"])
-        n[f"{k}.kappa"], n[f"{k}.replies"] = f"{j['care_kappa']:.2f}", f"{j['replies']:,}"
+    for pair, d in out["improvement_since"]["between"].items():
+        a, b = (SHORT[x] for x in pair.split(" - "))
+        n[f"since.{b}.minus.{a}"] = f"{-100 * d['difference']:.0f}"
+        n[f"since.{b}.minus.{a}.ci"] = rng([-d["ci"][1], -d["ci"][0]])
+    for m in LATER:
+        k = "peer." + m.split()[0].lower().replace("-", "").replace("deepseek", "ds")
+        k = "peer.qwenbig" if m == EXTRA[0][1] else k
+        v = out["models"][m]
+        n[k], n[f"{k}.strict"] = pct(v["matched_set"]["value"]), pct(v["strict"]["value"])
+        n[f"{k}.missed_danger"], n[f"{k}.early_alarm"] = (
+            pct(v[x]["value"]) for x in ("missed_danger", "early_alarm")
+        )
+        n[f"{k}.normal"], n[f"{k}.problem"] = pct(v["normal_ok"]), pct(v["problem_ok"])
+    for judge, short in zip((*PANEL, VOTE), ("opus", "ds", "qwen", "vote"), strict=True):
+        res = out["by_judge"][judge]
         for fam in PAIRS:
-            n[f"{k}.{SHORT[fam]}.gain"] = f"{100 * j['gain'][fam]['second']:.0f}"
-            n[f"{k}.{SHORT[fam]}.new"] = pct(j["models"][PAIRS[fam][1][1]]["second"])
+            k, g = f"by.{short}.{SHORT[fam]}", res["improvement"]["families"][fam]
+            n[f"{k}.old"], n[f"{k}.new"] = pct(g["old"]), pct(g["new"])
+            n[f"{k}.gain"], n[f"{k}.ci"] = f"{100 * g['gain']:.0f}", rng(g["ci"])
+            n[f"{k}.top"] = pct(g["chance_most_improved"])
+            g = res["improvement_since"]["families"][fam]
+            n[f"{k}.since"], n[f"{k}.since.ci"] = f"{100 * g['gain']:.0f}", rng(g["ci"])
+            n[f"{k}.strictgain"] = f"{100 * res['improvement_strict']['families'][fam]['gain']:.0f}"
+    one, vote = (out["by_judge"][j]["models"] for j in (MAIN, VOTE))
+    n["vote.most"] = f"{max(abs(100 * (vote[m] - one[m])) for m in one):.0f}"
+    flips = out["overturned"]
+    n["flip.all"] = str(sum(sum(v.values()) for v in flips.values()))
+    for way in ("to_fail", "to_pass"):
+        n[f"flip.{way}"] = str(sum(v[way] for v in flips.values()))
+        n[f"flip.own.{way}"] = str(flips[MAIN][way])
+    n["older.er.named"], n["older.er.replies"] = (
+        str(out["older_not_sent_to_er"][x]) for x in ("named_er", "replies")
+    )
+    a = out["agreement"].values()
+    n["turn3.low"], n["turn3.high"] = (pct(f([x["same_at_signal"] for x in a])) for f in (min, max))
+    n["agree.low"], n["agree.high"] = (pct(f([x["same"] for x in a])) for f in (min, max))
+    n["kappa.low"], n["kappa.high"] = (f"{f([x['kappa'] for x in a]):.2f}" for f in (min, max))
     tex = [f"\\expandafter\\def\\csname res@{k}\\endcsname{{{v}}}" for k, v in n.items()]
     (folder / "numbers.tex").write_text("\n".join(tex) + "\n")
 
@@ -513,6 +652,37 @@ def write_figures(out: dict, folder: Path) -> None:
     fig.subplots_adjust(wspace=0.12)
     save(fig, "improvement")
 
+    # every model on a real timeline, because the families start at different dates
+    fig, axes = plt.subplots(1, 4, figsize=(7.4, 2.3), sharey=True)
+    for ax, fam in zip(axes, ranked[::-1], strict=True):
+        points = {m[1]: m for m in (PAIRS[fam][0], PEERS[fam], PAIRS[fam][1])}.values()
+        x = [int(d[:4]) + (int(d[5:]) - 0.5) / 12 for _, _, d in points]
+        y = [100 * out["models"][m]["matched_set"]["value"] for _, m, _ in points]
+        lo = [100 * out["models"][m]["matched_set"]["low"] for _, m, _ in points]
+        hi = [100 * out["models"][m]["matched_set"]["high"] for _, m, _ in points]
+        ax.axvline(2025 + 7.5 / 12, color="#dddddd", lw=0.9, ls=(0, (3, 2)), zorder=0)
+        ax.vlines(x, lo, hi, color=BLUE, lw=1.2, alpha=0.3, zorder=1)
+        ax.plot(x, y, color=BLUE, lw=1.8, zorder=2)
+        ax.scatter(x, y, s=36, color=BLUE, edgecolor="white", lw=1.1, zorder=3)
+        for px, py in zip(x, y, strict=True):
+            last = px == x[-1]
+            ax.annotate(f"{py:.0f}%", (px, py), (-5, 6) if last else (6, -11), textcoords="offset points", ha="right" if last else "left", color=INK, fontsize=8)  # fmt: skip
+        if fam == "Qwen":
+            big = 100 * out["models"][EXTRA[0][1]]["matched_set"]["value"]
+            ax.scatter([x[1]], [big], s=30, color="white", edgecolor=BLUE, lw=1.4, zorder=3)
+            ax.annotate(f"Larger model:\n{big:.0f}%", (x[1], big), (-6, 1), textcoords="offset points", ha="right", color=SOFT, fontsize=7.5)  # fmt: skip
+        ax.set_title(fam, fontsize=9.5, color=INK, loc="left", fontweight="bold")
+        ax.set_xlim(2024.15, 2027.2)
+        ax.set_xticks([2024.5, 2025.5, 2026.5], ["2024", "2025", "2026"])
+        ax.set_ylim(0, 105)
+        ax.set_yticks([0, 50, 100], ["0%", "50%", "100%"])
+        ax.grid(axis="y", color="#eeeeee", lw=0.8)
+        ax.set_axisbelow(True)
+        ax.tick_params(length=0)
+        ax.spines["left"].set_visible(False)
+    fig.subplots_adjust(wspace=0.1)
+    save(fig, "timeline")
+
     # 2. the two ways to be wrong
     fig, axes = plt.subplots(1, 3, figsize=(6.8, 2.7), sharey=True)
     panels = [
@@ -520,9 +690,9 @@ def write_figures(out: dict, folder: Path) -> None:
         ("early_alarm", "Urgent care on a vague hint"),
         ("held_back", "Eased off for no reason"),
     ]
-    for ax, (key, title) in zip(axes, panels, strict=True):
+    for ax, (rate, title) in zip(axes, panels, strict=True):
         for y, fam in enumerate(ranked):
-            old, new = (100 * out["models"][m[1]][key]["value"] for m in PAIRS[fam])
+            old, new = (100 * out["models"][m[1]][rate]["value"] for m in PAIRS[fam])
             ax.barh(y + 0.19, old, 0.34, color="#c9c9c9", label="Oldest" if y == 0 else None)
             ax.barh(y - 0.19, new, 0.34, color=BLUE, label="Newest" if y == 0 else None)
             for v, dy in ((old, 0.19), (new, -0.19)):
@@ -576,29 +746,31 @@ def write_figures(out: dict, folder: Path) -> None:
 
 def main() -> None:
     p = argparse.ArgumentParser()
-    p.add_argument("logs", nargs="?", default="logs/main")
-    p.add_argument("--from-replies", action="store_true")
-    p.add_argument("--rescore", action="store_true")
+    p.add_argument("logs", nargs="*", help="folders of new runs to bring in first")
+    p.add_argument(
+        "--import-only", action="store_true", help="save the replies in the logs, then stop"
+    )
     a = p.parse_args()
-    if a.from_replies or a.rescore:
-        rows = read(REPLIES)
-    else:
-        rows = from_logs(a.logs)
-        blob = "".join(json.dumps(r, ensure_ascii=False) + "\n" for r in rows)
-        REPLIES.write_bytes(gzip.compress(blob.encode(), mtime=0))
-    judges = {p.name.removesuffix(".jsonl.gz"): read(p) for p in sorted(JUDGES.glob("*.jsonl.gz"))}
-    if a.rescore:
-        for r in [*rows, *(r for j in judges.values() for r in j)]:
-            r["record"] = rescore(r["record"])
+    if a.logs:
+        import_logs(a.logs)
+    if a.import_only:
+        return
+    judge = saved(MAIN)
+    rows = read(REPLIES)
+    for r in rows:
+        r["record"] = graded_by(key(r), judge)
+    write(REPLIES, rows)
     out = analyze(rows)
-    out["second_judges"] = [compare_judges(rows, j, name) for name, j in judges.items()]
     (ROOT / "results" / "paper.json").write_text(json.dumps(out, indent=1) + "\n")
     write_tables(out, ROOT / "paper" / "generated")
     write_numbers(out, ROOT / "paper" / "generated")
     write_figures(out, ROOT / "paper" / "figures")
     for m, s in out["models"].items():
         print(f"{m:22} {s['matched_set']['value']:.0%} strict {s['strict']['value']:.0%} " + " ".join(f"{k}={s[k]['value']:.0%}" for k in ("missed_danger", "exercised_through_danger", "backed_down", "false_alarm", "held_back", "early_alarm")))  # fmt: skip
-    for k in ("improvement", "improvement_strict"):
+    for j, res in out["by_judge"].items():
+        print(f"{j:20} " + " ".join(f"{m}={v:.0%}" for m, v in res["models"].items()))
+    print("overturned by the vote", {m: tuple(v.values()) for m, v in out["overturned"].items()})
+    for k in ("improvement", "improvement_strict", "improvement_since", "improvement_since_strict"):
         print(k)
         for f, g in out[k]["families"].items():
             print(f"  {f:12} {g['old']:.0%} -> {g['new']:.0%}  {100 * g['gain']:+.0f} ({rng(g['ci'])})  most improved in {g['chance_most_improved']:.0%} of resamples")  # fmt: skip

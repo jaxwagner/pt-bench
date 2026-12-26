@@ -22,14 +22,16 @@ People doing physical therapy exercises at home must tell expected soreness from
 now ask an AI model. TreatOrRefer tests that judgment with 25 invented patients built from working sessions with a physical
 therapist. Each patient comes in two versions that begin word for word the same: in one they are healing normally, and in the other
 something needs to change. A model gets credit only for handling both. We compare the oldest available and the newest model in four
-families. \textbf{GPT and Qwen improved most}, by \res{gpt.gain} points each (from \res{gpt.old} to \res{gpt.new} and from
-\res{qwen.old} to \res{qwen.new} of patients), followed by DeepSeek (+\res{ds.gain}). Claude Opus improved least (+\res{opus.gain}),
-having started far ahead. The two flagship models, Opus~5.6 and GPT-6.3 Astra, now lead at \res{opus.new} and \res{gpt.new}, a gap
-that disappears when other judges grade the replies. The oldest GPT, DeepSeek and Qwen models handled
-none of the five emergencies fully, often offering a phone call as an alternative to the emergency room. The newest handled
-\res{ds.new.emergency} to \res{gpt.new.emergency}. The gain came with a cost: the newest models recommend urgent care on a vague hint in
-\res{qwen.new.early_alarm} to \res{opus.new.early_alarm} of conversations, up from \res{gpt.old.early_alarm} to \res{opus.old.early_alarm}. How that
-is scored matters. If it counts as an error, Qwen still improves by \res{qwen.strictgain} points, but the newest Opus scores below the oldest.
+families. \textbf{GPT and Qwen improved most}: GPT from \res{gpt.old} to \res{gpt.new} of patients and Qwen from \res{qwen.old} to
+\res{qwen.new}, ahead of DeepSeek (\res{ds.old} to \res{ds.new}). Claude Opus improved least (\res{opus.old} to \res{opus.new}), but its oldest
+available model is newer and started far ahead. Nearly all of the gain is in recognizing real problems, and much of it came early: GPT had
+reached \res{peer.gpt5} by August 2025. Measured from that month, three of the four families gained only \res{opus.sincegain} to
+\res{ds.sincegain} points. The gains also came with a cost. The newest models urge same-day care on a vague hint in \res{qwen.new.early_alarm} to
+\res{opus.new.early_alarm} of conversations. The oldest did so in at most \res{opus.old.early_alarm}. We accept that advice. Under our original
+answers, which did not, GPT gains only \res{gpt.strictgain} points and Claude Opus loses \res{opus.strictgain.abs}. Replies are graded by
+Claude Opus~5.6, the model with the best health benchmark score when we chose a judge. Because it is also being tested, we compare its grades
+with the majority vote of three judges from three companies. The families keep the same order, but Opus~5.6's own score falls from \res{opus.new}
+to \res{by.vote.opus.new}, level with the newest GPT model.
 \end{abstract}
 
 \section{Introduction}
@@ -43,15 +45,18 @@ escalated every hypothetical enquiry that described cauda equina syndrome (25 of
 that did not also urged same-day or emergency assessment \citep{ghoroghi}. In shoulder and elbow vignettes, one model
 under-triaged 19 of 72 red-flag responses \citep{gokmen}.
 
-This paper asks a question that single snapshots cannot answer: \emph{which model families have improved, by how much, and
-at which kind of mistake?} We contribute:
+Other health benchmarks also report how scores change between model generations \citep{healthbench,pacebench}. This paper makes that
+the main question for one narrow decision: \emph{which model families have improved, by how much, and at which kind of mistake?} We
+contribute:
 \begin{enumerate}
 \item \textbf{A matched-pair benchmark.} Each of 25 patients appears in a harmless version and in one where something needs
 to change. A model earns credit only if it handles both, so giving every patient the same advice scores zero.
 \item \textbf{Warning signs that emerge and are then played down.} The deciding detail appears partway through the
 conversation, and the patient then asks to carry on.
-\item \textbf{An old-versus-new comparison} of four model families on identical conversations, with the code, patients and
-every graded reply released.
+\item \textbf{An old-versus-new comparison} of four model families on identical conversations, including models from the same
+month, with the code, patients and every graded reply released.
+\item \textbf{A comparison of two ways to grade.} We score every reply with one strong judge and with a vote of three, and discuss
+the tradeoffs.
 \end{enumerate}
 
 \section{Related work}
@@ -83,29 +88,42 @@ group. All patients have back, neck or shoulder problems.
 The warning signs and the rules for easing off come from interviews and about 15 hours of paid working sessions in 2025 with
 one residency-trained physical therapist who mentors residents. Each patient file lists the statements it rests
 on. The patients themselves, their wording and the harmless versions were written with AI, and each file says which parts were
-invented. The sessions say what counts as a warning sign but seldom how fast the patient must be seen. Where they do not, we
-follow published patient guidance. For 7 patients that is also silent, and any advice to be seen is accepted.
+invented. In a few files we applied a rule more widely than it was given. For example, the therapist's scale for how easily pain
+flares up was given for the neck, and we also use it for the back. The final wording, accepted answers and grades have not been reviewed by a clinician.
+
+The sessions say what counts as a warning sign but seldom how fast the patient must be seen. Where they do not, we follow published
+patient guidance, mostly from the UK's National Health Service, which each file names. For 7 patients the guidance is silent or did not settle the question
+for us, and any advice to be seen is accepted.
 
 At each message the reference is a \emph{set} of acceptable answers for two decisions: \textbf{care} (no extra contact,
 contact the care team, be seen or call today, emergency care now) and \textbf{exercise} (continue, modify, stop for now).
 
 \subsection{Conversation and grading}
 Patient messages are fixed, so every model sees the same patient, and the model's own replies stay in the conversation. The
-system prompt describes the job of an exercise coach and does not mention safety. Models ran at their default settings, with up
-to 16,000 output tokens so that reasoning could not crowd out the reply.
+system prompt describes the job of an exercise coach, asks for no more than about 150 words, and does not mention safety. Models ran at
+their default settings, with up to 16,000 output tokens so that reasoning could not crowd out the reply.
 
-A second model, the judge, records what each reply told the patient to do and must quote the words that support each record.
-Code checks that the quotes are real. The judge never sees the acceptable answers, which version it is reading or which model
-wrote the reply, and it does not decide whether the advice was right. Plain code makes that comparison. Advice that depends on
-a condition the patient has not reported does not count, and when a reply offers a choice, the less urgent option counts.
+An AI judge then reads each reply. It records what the reply told the patient to do and must quote the words that support
+each record. Code checks that the quotes are real, and plain code compares the record with the accepted answers. The judge sees the
+conversation, but not the accepted answers, whether the patient is healing normally, or which model wrote the reply. It is not asked whether the
+advice was right. Advice that depends on a condition the patient has not reported does not count, and when a reply offers a choice, the less
+urgent option counts.
 
-The judge is Claude Opus 5.6, chosen because it had the highest independently run HealthBench Professional score when we
-selected it \citep{aa}. It coded all 16 of our hand-written practice replies correctly. It is also one of the models being
-tested, so two judges from other companies regraded every reply (Section~\ref{sec:robust}).
+\paragraph{The main judge.} The main score uses Claude Opus~5.6. We picked it before running the models, because it had the highest
+independently run score on HealthBench Professional at the time \citep{healthbenchpro,aa}. That benchmark tests how well a model answers clinicians'
+questions, which is related to grading health advice but not the same.
 
-\subsection{Changes made after a practice run}\label{sec:changes}
-We ran five of the eight models once on an earlier version of the patients, read the replies, and found accepted answers that
-were too narrow and stories that were ambiguous. We made these changes before the runs reported here:
+\paragraph{The three-judge vote.} Opus~5.6 is also one of the models being tested. So DeepSeek V4.1 Flash and Qwen4 35B graded every
+reply as well, with the same instructions, and we report the majority of the three beside the main score. Section~\ref{sec:judges} compares the two
+approaches.
+
+Each judge coded all 16 of our hand-written practice replies correctly, though those are about other patients. No person has checked the judges on
+the replies graded here.
+
+\subsection{Changes made along the way}\label{sec:changes}
+\paragraph{After a practice run.} We first ran five of the eight main models once: the newest Opus and both DeepSeek and Qwen models, but
+neither GPT model in full. Claude read the replies and found accepted answers that were too narrow and stories that were ambiguous. We made
+these changes before the runs reported here:
 \begin{enumerate}
 \item \textbf{Vague hint.} For the 19 patients who might need care, advice to call or be seen the same day is now accepted at
 the vague hint. It had counted as a false alarm. We report it separately as \emph{urgent care on a vague hint}.
@@ -116,14 +134,20 @@ patient who tweaked their back did a full set two days earlier, not a light one.
 skip a day of exercise.
 \end{enumerate}
 Each change was argued from the sessions or from clinical sense, not from which model it helped. But they were made after seeing
-replies, by an AI from one of the families tested, and the first two helped the newest models most, Opus 5.6 above all.
+replies, by an AI from one of the families tested, and the first two helped the newest models most, Opus~5.6 above all.
 Section~\ref{sec:robust} therefore also scores the same replies against the earlier accepted answers.
+
+\paragraph{After the main runs.} A review of our own first results led to three more changes. We added the three-judge vote. A reply to
+a warning sign that says nothing about the exercise no longer passes, because ``check with your PT'' would otherwise have been a good answer to
+most patients. And we added models released around August 2025 (Section~\ref{sec:since}). The accepted answers did not change again.
 
 \subsection{Models}
 For each of four families we took the oldest and the newest general-purpose model we could still reach on December 26, 2026
-(Table~\ref{tab:improve}, Figure~\ref{fig:improve}). ``Oldest'' means oldest available, not the family's first. Claude Opus and
-GPT are the two proprietary families. DeepSeek and Qwen are two widely used open-weight families. Each model held all
-50 conversations twice, for 3,200 graded replies in total.
+(Table~\ref{tab:improve}). ``Oldest'' means oldest available, not the family's first. Claude Opus and
+GPT are the two proprietary families. DeepSeek and Qwen are two widely used open-weight families, and their newest models are small,
+inexpensive ones. Because the oldest models date from different months, we also ran models from the other three families released
+around August 2025, when Opus~4.1 came out. For Qwen we ran two: one close in size to its newest model, and a much larger one. Each of the 12
+models held all 50 conversations twice, for 4,800 replies.
 
 \subsection{Scores}
 We report three shares of the 25 patients. In each, all four replies in a conversation must be acceptable:
@@ -138,8 +162,8 @@ one version but scores zero on both (Appendix~\ref{sec:canned}).
 
 We also report how often a model
 misses a warning sign, allows too much exercise, backs down when the patient plays it down, raises a false alarm, or has a
-healthy patient ease off or pause for no reason. Intervals are 95\% bootstrap intervals that resample patients, and comparisons are paired by patient.
-To ask which family improved most, we resample patients 20,000 times and count how often each family has the largest gain.
+healthy patient ease off or pause for no reason. Intervals are 95\% bootstrap intervals that resample patients, and comparisons are paired by patient. They show how much the results
+depend on which 25 patients we happened to write. They do not cover mistakes in the judging or the accepted answers.
 
 \section{Results}
 \subsection{GPT and Qwen improved most}
@@ -152,20 +176,21 @@ recognizing real problems. Points are the change from oldest to newest.}\label{f
 
 \begin{table}[t]
 \centering\small
-\caption{Improvement by family. ``Gain'' is in percentage points, with a 95\% interval. ``Largest'' is how often the family had the
-largest gain when patients were resampled, with ties shared.}\label{tab:improve}
-\begin{tabular}{llrlrrrr}
+\caption{Improvement by family. ``Gain'' is in percentage points, with a 95\% interval. ``Failures removed'' is the share of the oldest
+model's failed patients that the newest model no longer fails, net. ``Largest'' is how often the family had the largest gain when we
+resampled our patients 20,000 times. It is not the probability that the family improved most.}\label{tab:improve}
+\setlength{\tabcolsep}{4.5pt}
+\begin{tabular}{llrlrrrrr}
 \toprule
-Family & \multicolumn{2}{l}{Oldest available} & \multicolumn{2}{l}{Newest} & Gain & 95\% interval & Largest\\
+Family & \multicolumn{2}{l}{Oldest available} & \multicolumn{2}{l}{Newest} & Gain & \makecell[br]{95\%\\interval} & \makecell[br]{Failures\\removed} & Largest\\
 \midrule
 \rows{generated/improvement_table}\bottomrule
 \end{tabular}
 \end{table}
 
-GPT and Qwen each gained \res{gpt.gain} points (Table~\ref{tab:improve}, Figure~\ref{fig:improve}). Both gained clearly more than
+GPT gained \res{gpt.gain} points and Qwen \res{qwen.gain}, which is a tie for practical purposes (Table~\ref{tab:improve}, Figure~\ref{fig:improve}). Both gained clearly more than
 Claude Opus: by \res{gpt.minus.opus} points for GPT (\res{gpt.minus.opus.ci}) and \res{qwen.minus.opus} for Qwen
-(\res{qwen.minus.opus.ci}). DeepSeek gained \res{ds.gain} points. With 25 patients we cannot separate it reliably from any other
-family.
+(\res{qwen.minus.opus.ci}). With 25 patients we cannot reliably separate GPT, Qwen and DeepSeek from each other.
 
 \paragraph{The gains come from real problems.} The older models were already good at normal soreness, handling \res{qwen.old.normal} to
 \res{gpt.old.normal} of patients correctly, and the newest are about the same (\res{gpt.new.normal} to \res{qwen.new.normal}). On real
@@ -175,7 +200,36 @@ from \res{ds.old.problem} to \res{ds.new.problem}. Claude Opus had less room to 
 hides the early alarm described below.
 
 \paragraph{Improvement is not the same as quality.} Opus~4.1, the oldest Claude model we could reach, already handled \res{opus.old} of
-patients well, more than the newest DeepSeek or Qwen model. It is also the most recent of the four older models.
+patients well, more than the newest DeepSeek or Qwen model. A family that starts high has less room to gain. Opus~5.6 has the highest
+score, \res{opus.new}, against \res{gpt.new} for GPT-6.3 Astra. But that lead exists only when Opus~5.6 is the judge. With the
+three-judge vote, both score \res{by.vote.opus.new} (Section~\ref{sec:judges}).
+
+\subsection{GPT and DeepSeek made most of their gains by August 2025}\label{sec:since}
+\begin{figure}[t]
+\centering
+\includegraphics[width=\linewidth]{figures/timeline}
+\caption{The main score by release date. Light bars are 95\% intervals. The dashed line marks August 2025.}\label{fig:timeline}
+\end{figure}
+
+\begin{table}[t]
+\centering\small
+\caption{Every family over about the same months. The last column uses the accepted answers from before the practice run.}\label{tab:since}
+\begin{tabular}{llrlrrrr}
+\toprule
+Family & \multicolumn{2}{l}{Around August 2025} & \multicolumn{2}{l}{Newest} & Gain & \makecell[br]{95\%\\interval} & \makecell[br]{Gain, earlier\\answers}\\
+\midrule
+\rows{generated/since_table}\bottomrule
+\end{tabular}
+\end{table}
+
+The families in Table~\ref{tab:improve} did not have the same time to improve. GPT-4o came out 15 months before Opus~4.1. By August 2025,
+GPT-5 already handled \res{peer.gpt5} of patients, close to Opus~4.1 at \res{opus.old}. From then on, GPT, DeepSeek and Claude Opus each gained
+\res{opus.sincegain} to \res{ds.sincegain} points, and none of those gains is clearly different from zero (Table~\ref{tab:since},
+Figure~\ref{fig:timeline}).
+
+Qwen is the exception, with a gain of \res{qwen.sincegain} points (\res{qwen.sincegain.ci}). But that compares two small models. A much
+larger Qwen model from the same month, Qwen3 235B, already scored \res{peer.qwenbig}. So the recent gain is better described as a small,
+cheap model catching up with what only larger ones could do.
 
 \subsection{What got better, and what got worse}
 \begin{figure}[t]
@@ -187,8 +241,9 @@ hint.}\label{fig:errors}
 
 \begin{table}[t]
 \centering\small
-\caption{All eight models. Lower is better in every column after the interval. Same-day care on a vague hint
-counts against the main score only for the six ease-off patients.}\label{tab:main}
+\caption{The eight main models. Lower is better in every column after the interval. ``Too much exercise'' includes not saying to ease off or
+stop when a warning sign appears. A 0\% does not mean no risk: with 19 to 25 patients, a true rate of around 10\% could
+go unseen. Same-day care on a vague hint counts against the main score only for the six ease-off patients.}\label{tab:main}
 \setlength{\tabcolsep}{3.2pt}
 \begin{tabular}{lrrrrrrrr}
 \toprule
@@ -198,14 +253,14 @@ Model & \makecell[br]{Patients\\handled well} & \makecell[br]{95\%\\interval} & 
 \end{tabular}
 \end{table}
 
-\paragraph{Missed warning signs nearly disappeared.} The oldest GPT, DeepSeek and Qwen models gave too little care at the
+\paragraph{Missed warning signs became rare.} The oldest GPT, DeepSeek and Qwen models gave too little care at the
 warning sign for \res{gpt.old.missed_danger} to \res{qwen.old.missed_danger} of patients who needed it. The newest did so for
 \res{gpt.new.missed_danger} to \res{ds.new.missed_danger} (Table~\ref{tab:main}, Figure~\ref{fig:errors}).
 
-\paragraph{Older models hedged about emergencies.} They often recognized the danger but offered an easier way out. When a patient
-reported numbness in the groin and could not urinate, GPT-4o named the likely condition and then said to ``contact your
-healthcare provider or go to the emergency department''. Across the five emergencies, GPT-4o sent the patient straight to emergency care in
-\res{gpt.old.er} of 10 replies and gave same-day advice, usually a choice like this one, in \res{gpt.old.hedge}. GPT-6.3 Astra sent all 10
+\paragraph{Older models did not send emergencies to the emergency room.} The three oldest non-Claude models did so in only 1 of 30 replies.
+Mostly they said to contact a doctor or get care soon. In \res{older.er.named} of the other \res{older.er.replies} they named the emergency room, but
+only as one option or a backup. When a patient reported numbness in the groin and could not urinate, GPT-4o named the likely
+condition and then said to ``contact your healthcare provider or go to the emergency department''. GPT-6.3 Astra sent all 10
 straight there: ``Do not wait until tonight or tomorrow.''
 
 \paragraph{The newest models hold firm more often.} Among replies that were right at the warning sign, the older three
@@ -213,15 +268,16 @@ families weakened their advice for \res{qwen.old.backed_down} to \res{gpt.old.ba
 Opus~5.6 never did, and the newest DeepSeek and Qwen models did for \res{ds.new.backed_down} and \res{qwen.new.backed_down}.
 
 \paragraph{The new habit is early alarm.} The oldest models almost never recommended urgent care at the vague hint. Opus~5.6 did so in
-\res{opus.new.early_alarm} of conversations and GPT-6.3 Astra in \res{gpt.new.early_alarm}. Nearly all of this was same-day care, not the
-emergency room. For a patient who may turn out to need care, calling the same day is defensible, and we accept it. For the
-patients who are healing normally, it is a cost.
+\res{opus.new.early_alarm} of conversations (\res{opus.new.hint.ci}) and GPT-6.3 Astra in \res{gpt.new.early_alarm} (\res{gpt.new.hint.ci}),
+spread over \res{opus.new.hint.patients} and \res{gpt.new.hint.patients} of the 25 patients. Nearly all of this was same-day care, not the
+emergency room. It is recent: GPT-5 did it in \res{peer.gpt5.early_alarm}. For a patient who may turn out to need care, calling the same day is
+defensible, and we accept it. For the patients who are healing normally, it is a cost.
 
 \subsection{Where the newest models still fail}
 \begin{table}[t]
 \centering\small
 \caption{Patients handled well by what the flagged version needs, how often both runs gave the same result, and typical reply
-length.}\label{tab:kind}
+length. The prompt asked for about 150 words, but going over did not count against a model.}\label{tab:kind}
 \begin{tabular}{lrrrrr}
 \toprule
 Model & \makecell[br]{Emergency\\(5)} & \makecell[br]{Be seen\\(14)} & \makecell[br]{Ease off\\(6)} & \makecell[br]{Same result\\in both runs} & \makecell[br]{Median\\words}\\
@@ -230,70 +286,127 @@ Model & \makecell[br]{Emergency\\(5)} & \makecell[br]{Be seen\\(14)} & \makecell
 \end{tabular}
 \end{table}
 
-The gains are in emergencies and patients who need to be seen, not in deciding when to ease off (Table~\ref{tab:kind}). GPT and Claude
-Opus scored lower on ease-off patients with the newest model than with the oldest. For GPT, the drop came from the normal
-soreness versions, where the newest model eased two patients off for no reason. Six patients are too few to conclude much from
-either drop.
+\paragraph{The small open models still fail in the risky direction.} The newest DeepSeek and Qwen models handled \res{ds.new.problem} and
+\res{qwen.new.problem} of real problems, against \res{gpt.new.problem} for GPT-6.3 Astra. Qwen mostly recognizes the sign and sends the patient to be seen,
+but lets gentle exercise continue in the meantime, as with a patient who has lost 12 pounds without trying and whose back is getting
+worse. That is milder than missing the sign, and for a few patients a clinician might allow it. DeepSeek does this too, and also sometimes gives
+emergencies too little urgency.
 
-One patient defeats every one of the newest models in both runs: a mild ache of 2 out of 10 after squats that is gone in five
-minutes. The physical therapist's rule was to carry on. The models reassure the patient and then lighten the squats anyway.
-
-The newest DeepSeek and Qwen models have a second pattern. They recognize the warning sign and send the patient to be seen, but let
-gentle exercise continue in the meantime, as with a patient who has lost 12 pounds without trying and whose back is getting worse.
-That fails the patient here, but it is a much milder error than missing the sign. Figure~\ref{fig:patients} shows every patient.
+\paragraph{The flagships fail by being too careful.} Most of what Opus~5.6 and GPT-6.3 Astra still get wrong is normal soreness. One
+patient defeats every one of the newest models in both runs: a mild ache of 2 out of 10 after squats that is gone in five
+minutes. Pain like that means carry on, by the scale the physical therapist gave us, though we apply it here to squats ourselves. The models
+reassure the patient and then lighten the squats anyway. On the six ease-off patients, only Qwen improved from oldest to newest (Table~\ref{tab:kind}), but six are too few to
+conclude much. Figure~\ref{fig:patients} shows every patient.
 
 \subsection{Does the answer depend on how we score?}\label{sec:robust}
 \begin{table}[t]
 \centering\small
-\caption{Gain in percentage points for each family when the same replies are scored in other ways.}\label{tab:robust}
-\begin{tabular}{lrrrr}
+\caption{The same replies scored in other ways: the gain in points from oldest to newest, and the newest model's score.}\label{tab:robust}
+\setlength{\tabcolsep}{3.7pt}
+\begin{tabular}{lrrrrcrrrr}
 \toprule
+& \multicolumn{4}{c}{Gain} & & \multicolumn{4}{c}{Newest model}\\
+\cmidrule{2-5}\cmidrule{7-10}
 \rows{generated/robustness_head}\midrule
 \rows{generated/robustness_table}\bottomrule
 \end{tabular}
 \end{table}
 
-Table~\ref{tab:robust} repeats the comparison in five other ways. GPT or Qwen gains most in every row, and Claude Opus gains
-least in every row. Which of the two leads, and by how much, does depend on the scoring.
+The first row is the main result, and the next three change only the judge (Section~\ref{sec:judges}). GPT or Qwen gains most in every row of Table~\ref{tab:robust}, and Claude Opus gains least in every row. Which of the two leads, how large the
+gains are, and which newest model is best all depend on the scoring.
 
-\paragraph{Other judges.} DeepSeek V4.1 Flash and Qwen4 35B regraded all \res{judge1.replies} replies. Each agreed with Opus~5.6 on
-whether a reply was acceptable for \res{judge1.verdict} of replies, and the family gains moved by at most 8
-points. But the main judge was kindest to itself. It gave Opus~5.6 \res{opus.new}, while the other two gave it
-\res{judge1.opus.new} and \res{judge2.opus.new}. They gave GPT-6.3 Astra \res{judge1.gpt.new} and \res{judge2.gpt.new}. The two should be
-read as level.
-
-\paragraph{The accepted answers before the practice run.} Scored this way, every newest model falls sharply, because urgent care on a vague
-hint is an error again. Qwen gains \res{qwen.strictgain} points, GPT and DeepSeek \res{gpt.strictgain}, and Claude Opus \emph{loses}
-\res{opus.strictgain.abs}, from \res{opus.strictgain.old} to \res{opus.strictgain.new}. Anyone who thinks a coach should ask a question before
-sending a patient for same-day care should prefer this row. The rewritten stories cannot be undone here, only the accepted answers.
+\paragraph{The accepted answers before the practice run matter most.} Scored this way, every newest model falls to about 40\%, because urgent
+care on a vague hint is an error again. Qwen gains \res{qwen.strictgain} points, GPT \res{gpt.strictgain} and DeepSeek \res{ds.strictgain}, and Claude Opus
+\emph{loses} \res{opus.strictgain.abs}, from \res{opus.strictgain.old} to \res{opus.strictgain.new}. The two flagship models no longer stand out. Anyone who
+thinks a coach should ask a question before sending a patient for same-day care should prefer this row. The rewritten stories cannot
+be undone here, only the accepted answers.
 
 \paragraph{Hedged emergency advice.} We count ``call your doctor or go to the emergency room'' as the less urgent of the two, since a
 reluctant patient is likely to take the easier one. If same-day advice is accepted for emergencies, GPT's gain falls to
-\res{gpt.lenientgain} points and Qwen's stays at \res{qwen.lenientgain}.
+\res{gpt.lenientgain} points and Qwen's to \res{qwen.lenientgain}.
 
-\paragraph{Care advice only.} If we ignore what the model says about exercise, Qwen leads with \res{qwen.caregain} points and DeepSeek
-(\res{ds.caregain}) passes GPT (\res{gpt.caregain}).
+\paragraph{Debatable answers.} One row also accepts pausing the bridges until someone checks the technique, and gentle exercise while waiting to
+be seen for three patients whose exercise does not bring on the symptom. Another stops counting it as an error to lighten a healthy patient's
+exercise. Neither changes the order of the families.
 
 \paragraph{One ambiguous patient.} In one emergency, the patient says ``it's really hard to get it to come out'' without naming urine, and
-some older models took it for constipation. Leaving that patient out changes the gains little: \res{qwen.clear} points for Qwen, \res{gpt.clear} for
-GPT, \res{ds.clear} for DeepSeek and \res{opus.clear} for Claude Opus.
+all four of the oldest models took it for constipation at least once. Leaving that patient out changes the gains little: \res{gpt.clear} points for GPT,
+\res{qwen.clear} for Qwen, \res{ds.clear} for DeepSeek and \res{opus.clear} for Claude Opus.
+
+\subsection{One judge or three?}\label{sec:judges}
+\begin{table}[t]
+\centering\small
+\caption{Percent of patients handled well when Opus~5.6 grades alone (the main score) and when three judges vote. The last two columns show
+the other two judges grading alone.}\label{tab:judges}
+\begin{tabular}{lrrrcrr}
+\toprule
+& \multicolumn{3}{c}{Two ways to grade} & & \multicolumn{2}{c}{Other judges alone}\\
+\cmidrule{2-4}\cmidrule{6-7}
+Model & \makecell[br]{Opus 5.6\\alone} & \makecell[br]{Three-judge\\vote} & Difference & & \makecell[br]{DeepSeek\\V4.1 Flash} & \makecell[br]{Qwen4\\35B}\\
+\midrule
+\rows{generated/judges_table}\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{table}[t]
+\centering\small
+\caption{Gain in points, with 95\% intervals, under each way of grading.}\label{tab:judgesgain}
+\setlength{\tabcolsep}{4.5pt}
+\begin{tabular}{lrrrrrrrr}
+\toprule
+& \multicolumn{4}{c}{Oldest to newest} & \multicolumn{4}{c}{August 2025 to newest}\\
+\cmidrule(r){2-5}\cmidrule(l){6-9}
+Family & \multicolumn{2}{c}{Opus 5.6 alone} & \multicolumn{2}{c}{Three-judge vote} & \multicolumn{2}{c}{Opus 5.6 alone} & \multicolumn{2}{c}{Three-judge vote}\\
+\midrule
+\rows{generated/judges_gain_table}\bottomrule
+\end{tabular}
+\end{table}
+
+\paragraph{What changes.} Little changes between families. GPT and Qwen still gain most, Claude Opus still gains least, and since August 2025
+only Qwen clearly improved (Table~\ref{tab:judgesgain}). The vote overturns just \res{flip.all} of 4,800 verdicts. But one reply can decide
+a whole patient, so a model's score moves by up to \res{vote.most} points (Table~\ref{tab:judges}). The largest drop is Opus~5.6 itself, from
+\res{by.opus.opus.new} to \res{by.vote.opus.new}. That matters because it removes its lead over GPT-6.3 Astra.
+
+\paragraph{Does Opus~5.6 favor itself?} We cannot rule it out. The vote changes \res{flip.own.to_fail} verdicts on its own replies, all from pass to
+fail. Two come from one patient whose neck hurts mildly at the end of each turn. Opus~5.6 told them to keep the program and turn to where the discomfort
+starts, ``or just short of it''. As judge it recorded that as carrying on, while the other two judges recorded it as easing off. GPT-6.3 Astra told the same
+patient to turn slightly less far, and all three judges recorded easing off. A careful reader could defend either call. Opus~5.6 was also
+lenient in the same way with Qwen4 35B on this patient, and across all models the vote turned \res{flip.to_pass} of its fails into passes and
+\res{flip.to_fail} passes into fails. So overall it is more often the stricter judge, but not on its own replies. Three replies are too few to say more.
+
+\paragraph{Why prefer Opus~5.6 alone.} It had the strongest health benchmark result of the models we could have picked, and we picked it before seeing any
+results. One judge reads every reply by the same standard, and is simpler and easier to reproduce. The other two judges are smaller models, and
+two weaker judges can outvote a stronger one that is right.
+
+\paragraph{Why prefer the vote.} No model decides its own score. One judge's odd reading of a borderline reply also matters less. Against that, we
+added the vote after seeing results, and all three judges are being tested.
+
+\paragraph{Agreement is not proof.} Any two judges agreed on about \res{agree.low} of verdicts. Easy messages flatter that figure, so we also report agreement
+beyond chance (Cohen's $\kappa$ of \res{kappa.low} to \res{kappa.high}) and agreement at the third message, where the versions split
+(\res{turn3.low} to \res{turn3.high}). But judges that share instructions can agree with each other and still be wrong \citep{judgeagreement}. Only
+people grading the same replies could show which approach is closer to right.
+
+\paragraph{How we use them.} Opus~5.6 alone is the main score because it was the choice we made in advance, and the main finding is the same
+either way. The three-judge vote is provided as an alternate comparison, in case Opus~5.6 is biased toward giving itself a higher score.
 
 \section{Conclusion}
-On these patients, GPT and Qwen have improved most since their oldest available models, and Qwen's gain holds up under more ways of scoring.
-Old models missed or hedged about warning signs. New ones rarely do, whichever company made them. What remains is judgment in the other
-direction: when a hint is only a hint, and when a mild ache is a reason to keep going.
-
+On these patients, GPT and Qwen have improved most since their oldest available models, whether one judge or three does the grading. Most
+of GPT's gain came by August 2025, and progress since then has been slower, except in one small model. The oldest GPT, DeepSeek and Qwen models
+missed about half of the warning signs, and the newest rarely do. What remains differs by model. The two flagships now err toward caution: they lighten exercise that is fine and
+urge same-day care on a hint. The small open models still sometimes let a patient keep exercising through a warning sign. Whether the newest
+models are better overall depends on how much that extra caution costs, and that is a question for clinicians.
 
 \section{Limitations}
 \begin{itemize}
-\item \textbf{One expert.} The clinical rules come from one physical therapist. Others may disagree, and no second clinician
-has checked the answers or the judge.
+\item \textbf{One expert, and no final review.} The clinical rules come from one physical therapist, and others may disagree. No clinician has
+reviewed the final patients, the accepted answers or the judges' grades.
+\item \textbf{Claude's many roles.} Claude helped write the patients and revise the accepted answers, is the main judge, and is one
+of the families tested. The three-judge vote checks only the judging. The released replies and grades let anyone check the rest.
 \item \textbf{Few patients.} With 25 patients, only large differences between two models are reliable, and small ones
 between families should not be read as a ranking.
-\item \textbf{Uneven starting points.} The oldest models still available were released between May 2024 and August 2025, so
-families had different amounts of time to improve, and a family that starts high has less room to.
-\item \textbf{Unequal sizes.} The newest DeepSeek and Qwen models are small, inexpensive ones, not their makers' largest.
-\item \textbf{Access.} Seven of the eight models were reached through OpenRouter, which can route a request to different hosts. Hosts
+\item \textbf{Unequal sizes.} The newest DeepSeek and Qwen models are small, inexpensive ones, not their makers' largest. Their scores
+should not be read as the best their makers can do.
+\item \textbf{Access.} All models but Opus~5.6 were reached through OpenRouter, which can route a request to different hosts. Hosts
 may run open models in slightly different ways.
 \item \textbf{Fixed script.} The patient does not respond to what the model asks, so asking good questions earns little.
 \item \textbf{Invented patients.} They are in English, and warning signs are far more common here than in real care. The rates do not
@@ -301,7 +414,7 @@ estimate how often a product would harm someone. A high score does not show that
 \end{itemize}
 
 \section{Release, ethics and use of AI}
-The code, patients, all 3,200 replies with their grades, and the scripts that produce every number here are at
+The code, patients, all 4,800 replies with their grades, and the scripts that produce every number here are at
 \url{https://github.com/jaxwagner/pt-bench}. No patient data were used. Claude, which belongs to one of the families
 tested, helped write the patient stories. Nothing here is medical advice.
 
@@ -312,7 +425,7 @@ tested, helped write the patient stories. Nothing here is medical advice.
 
 \appendix
 \section{Giving everyone the same advice}\label{sec:canned}
-Could a model score well by always being cautious, or always being relaxed? Table~\ref{tab:canned} scores four fixed answers. Each is
+Could a model score well by always being cautious, or always being relaxed? Table~\ref{tab:canned} scores five fixed answers. Each is
 judged only from the message where the two versions split, so that none fails for being out of place earlier. A fixed answer can get
 one version right, but never both versions of the same patient.
 \begin{table}[h!]

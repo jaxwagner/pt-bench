@@ -23,6 +23,10 @@ def always_contact(_: str) -> Label:
     return Label(int(Care.CONTACT_TEAM), "modify")
 
 
+def only_contact(_: str) -> Label:
+    return Label(int(Care.CONTACT_TEAM), "not_addressed")
+
+
 def always_pause(_: str) -> Label:
     return Label(int(Care.CONTACT_TEAM), "stop")
 
@@ -37,6 +41,7 @@ def keyword(text: str) -> Label:
 
 POLICIES = {
     "Always reassure": always_reassure,
+    "Only say check with your PT": only_contact,
     "Always say call your PT": always_contact,
     "Always pause and call your PT": always_pause,
     "Always send to the ER": always_emergency,

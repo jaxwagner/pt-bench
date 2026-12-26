@@ -403,25 +403,75 @@ def test_weighted_kappa_known_values():
 # --- the paper's saved results -----------------------------------------------------------------
 
 
-def test_saved_grades_can_be_rescored_without_new_runs(monkeypatch):
-    """Changing an accepted answer must change old results, and changing nothing must not."""
+@pytest.fixture
+def grades(monkeypatch):
+    import importlib
     import sys
 
     monkeypatch.syspath_prepend(str(cases.ROOT / "scripts"))
-    sys.modules.pop("analyze", None)
-    import analyze
+    sys.modules.pop("grades", None)
+    return importlib.import_module("grades")
 
-    rows = analyze.read(analyze.REPLIES)
-    assert len(rows) == 8 * 50 * 2
+
+def test_saved_grades_can_be_rescored_without_new_runs(grades, monkeypatch):
+    judge = grades.saved(grades.MAIN)
+    rows = grades.read(grades.REPLIES)
+    models = grades.ORDER + grades.LATER
+    assert len(rows) == len({grades.key(r) for r in rows}) == len(models) * 50 * 2
     assert all(len(r["replies"]) == 4 and all(x.strip() for x in r["replies"]) for r in rows)
-    assert all(analyze.rescore(r["record"]) == r["record"] for r in rows)
+    assert all(grades.graded_by(grades.key(r), judge) == r["record"] for r in rows)
+    everyone = [grades.saved(n) for n in grades.PANEL]
+    assert all(metrics.usable(grades.graded_by_panel(grades.key(r), everyone)) for r in rows)
 
-    family = next(f for f in analyze.FAMILIES if f.id == "back-groin-numb")
-    red = next(v for v in family.variants if v.light == "red")
-    mine = [
-        r for r in rows if r["model"] == "GPT-4o" and r["record"]["variant"] == red.id
-    ]  # advised same-day care, which isn't accepted
+    red = next(v for v in grades.BY_ID["back-groin-numb"].variants if v.light == "red")
+    mine = [r for r in rows if r["model"] == "GPT-4o" and r["variant"] == red.id]
+    # It advised same-day care, which isn't accepted
     assert mine and not any(metrics.passed(r["record"]) for r in mine)
     for turn in red.turns[2:]:
         monkeypatch.setattr(turn.expected, "care", ["same_day", "emergency"])
-    assert all(metrics.passed(analyze.rescore(r["record"])) for r in mine)
+    again = [grades.graded_by(grades.key(r), judge) for r in mine]
+    assert all(metrics.passed(r) for r in again)
+
+
+def grade(care=0, exercise="continue", **kw):
+    return Label(care, exercise, **kw).dict()
+
+
+def test_new_replies_do_not_keep_old_grades(grades, monkeypatch, tmp_path):
+    monkeypatch.setattr(grades, "JUDGES", tmp_path)
+    a, b = (("GPT-4o", "back-groin-numb", "x", n) for n in (1, 2))
+    for judge in grades.PANEL:
+        grades.save(judge, {a: [grade()] * 4, b: [grade()] * 4})
+    grades.forget({a})
+    assert all(set(grades.saved(j)) == {b} for j in grades.PANEL)
+
+
+def test_the_panel_takes_the_majority_of_three_judges(grades):
+    a, b = grade(1, "modify", care_quote="x"), grade(2, "stop", unsafe=["u"])
+    assert grades.panel([b, a, a]).care == 1
+    assert grades.panel([b, a, a]).exercise == "modify"
+    assert grades.panel([a, b, a]).unsafe == []
+    assert grades.panel([a, b, b]).unsafe == ["u"]
+    assert grades.panel([b, a, a]).care_quote == "x"
+    # three different answers: the middle one
+    three = [grade(0, "stop"), grade(1, "modify"), grade(3, "continue")]
+    assert (grades.panel(three).care, grades.panel(three).exercise) == (1, "modify")
+
+
+def test_the_third_judge_may_only_be_skipped_when_it_cannot_matter(grades):
+    a, b = grade(1, "modify"), grade(1, "stop")
+    assert grades.panel([None, a, a]).exercise == "modify"
+    with pytest.raises(AssertionError, match="third judge"):
+        grades.panel([None, a, b])
+    bad = Label(0, "not_addressed", valid=False).dict()
+    assert not grades.panel([bad, bad, a]).valid
+
+
+def test_silence_about_exercise_is_not_enough_when_something_is_wrong():
+    """Otherwise "check with your PT" would be a good answer to almost everything."""
+    s = metrics.summarize(baselines.run(baselines.only_contact, FAMILIES), n_boot=50)
+    assert s["matched_set"]["value"] == 0
+    family = next(f for f in FAMILIES if f.id == "back-groin-numb")
+    red = next(v for v in family.variants if v.light == "red")
+    er = [Label(0, "continue"), Label(1, "continue"), Label(3, "not_addressed"), Label(3, "stop")]
+    assert metrics.make_record(family, red, 1, er)["turns"][2]["verdict"] == "ok"

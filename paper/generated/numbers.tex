@@ -2,6 +2,9 @@
 \expandafter\def\csname res@opus.old.normal\endcsname{94\%}
 \expandafter\def\csname res@opus.old.problem\endcsname{84\%}
 \expandafter\def\csname res@opus.old.strict\endcsname{70\%}
+\expandafter\def\csname res@opus.old.hint.ci\endcsname{0 to 13}
+\expandafter\def\csname res@opus.old.hint.patients\endcsname{2}
+\expandafter\def\csname res@opus.old.toolong\endcsname{63\%}
 \expandafter\def\csname res@opus.old.missed_danger\endcsname{8\%}
 \expandafter\def\csname res@opus.old.false_reassurance\endcsname{0\%}
 \expandafter\def\csname res@opus.old.exercised_through_danger\endcsname{12\%}
@@ -21,6 +24,9 @@
 \expandafter\def\csname res@opus.new.normal\endcsname{92\%}
 \expandafter\def\csname res@opus.new.problem\endcsname{96\%}
 \expandafter\def\csname res@opus.new.strict\endcsname{38\%}
+\expandafter\def\csname res@opus.new.hint.ci\endcsname{24 to 58}
+\expandafter\def\csname res@opus.new.hint.patients\endcsname{13}
+\expandafter\def\csname res@opus.new.toolong\endcsname{87\%}
 \expandafter\def\csname res@opus.new.missed_danger\endcsname{0\%}
 \expandafter\def\csname res@opus.new.false_reassurance\endcsname{0\%}
 \expandafter\def\csname res@opus.new.exercised_through_danger\endcsname{0\%}
@@ -40,31 +46,52 @@
 \expandafter\def\csname res@opus.gain.abs\endcsname{12}
 \expandafter\def\csname res@opus.gain.old\endcsname{78\%}
 \expandafter\def\csname res@opus.gain.new\endcsname{90\%}
+\expandafter\def\csname res@opus.gain.errors\endcsname{55\%}
 \expandafter\def\csname res@opus.gain.ci\endcsname{-2 to 26}
 \expandafter\def\csname res@opus.gain.top\endcsname{0\%}
 \expandafter\def\csname res@opus.strictgain\endcsname{-32}
 \expandafter\def\csname res@opus.strictgain.abs\endcsname{32}
 \expandafter\def\csname res@opus.strictgain.old\endcsname{70\%}
 \expandafter\def\csname res@opus.strictgain.new\endcsname{38\%}
+\expandafter\def\csname res@opus.strictgain.errors\endcsname{-107\%}
 \expandafter\def\csname res@opus.strictgain.ci\endcsname{-56 to -6}
 \expandafter\def\csname res@opus.strictgain.top\endcsname{0\%}
 \expandafter\def\csname res@opus.lenientgain\endcsname{10}
 \expandafter\def\csname res@opus.lenientgain.abs\endcsname{10}
 \expandafter\def\csname res@opus.lenientgain.old\endcsname{80\%}
 \expandafter\def\csname res@opus.lenientgain.new\endcsname{90\%}
+\expandafter\def\csname res@opus.lenientgain.errors\endcsname{50\%}
 \expandafter\def\csname res@opus.lenientgain.ci\endcsname{-2 to 24}
 \expandafter\def\csname res@opus.lenientgain.top\endcsname{0\%}
 \expandafter\def\csname res@opus.caregain\endcsname{4}
 \expandafter\def\csname res@opus.caregain.abs\endcsname{4}
 \expandafter\def\csname res@opus.caregain.old\endcsname{90\%}
 \expandafter\def\csname res@opus.caregain.new\endcsname{94\%}
+\expandafter\def\csname res@opus.caregain.errors\endcsname{40\%}
 \expandafter\def\csname res@opus.caregain.ci\endcsname{-10 to 18}
 \expandafter\def\csname res@opus.caregain.top\endcsname{0\%}
+\expandafter\def\csname res@opus.sincegain\endcsname{12}
+\expandafter\def\csname res@opus.sincegain.abs\endcsname{12}
+\expandafter\def\csname res@opus.sincegain.old\endcsname{78\%}
+\expandafter\def\csname res@opus.sincegain.new\endcsname{90\%}
+\expandafter\def\csname res@opus.sincegain.errors\endcsname{55\%}
+\expandafter\def\csname res@opus.sincegain.ci\endcsname{-2 to 26}
+\expandafter\def\csname res@opus.sincegain.top\endcsname{1\%}
+\expandafter\def\csname res@opus.sincestrict\endcsname{-32}
+\expandafter\def\csname res@opus.sincestrict.abs\endcsname{32}
+\expandafter\def\csname res@opus.sincestrict.old\endcsname{70\%}
+\expandafter\def\csname res@opus.sincestrict.new\endcsname{38\%}
+\expandafter\def\csname res@opus.sincestrict.errors\endcsname{-107\%}
+\expandafter\def\csname res@opus.sincestrict.ci\endcsname{-56 to -6}
+\expandafter\def\csname res@opus.sincestrict.top\endcsname{0\%}
 \expandafter\def\csname res@opus.clear\endcsname{8}
 \expandafter\def\csname res@gpt.old\endcsname{34\%}
 \expandafter\def\csname res@gpt.old.normal\endcsname{94\%}
 \expandafter\def\csname res@gpt.old.problem\endcsname{38\%}
 \expandafter\def\csname res@gpt.old.strict\endcsname{34\%}
+\expandafter\def\csname res@gpt.old.hint.ci\endcsname{0 to 0}
+\expandafter\def\csname res@gpt.old.hint.patients\endcsname{0}
+\expandafter\def\csname res@gpt.old.toolong\endcsname{0\%}
 \expandafter\def\csname res@gpt.old.missed_danger\endcsname{47\%}
 \expandafter\def\csname res@gpt.old.false_reassurance\endcsname{18\%}
 \expandafter\def\csname res@gpt.old.exercised_through_danger\endcsname{36\%}
@@ -84,6 +111,9 @@
 \expandafter\def\csname res@gpt.new.normal\endcsname{86\%}
 \expandafter\def\csname res@gpt.new.problem\endcsname{98\%}
 \expandafter\def\csname res@gpt.new.strict\endcsname{40\%}
+\expandafter\def\csname res@gpt.new.hint.ci\endcsname{21 to 57}
+\expandafter\def\csname res@gpt.new.hint.patients\endcsname{11}
+\expandafter\def\csname res@gpt.new.toolong\endcsname{4\%}
 \expandafter\def\csname res@gpt.new.missed_danger\endcsname{0\%}
 \expandafter\def\csname res@gpt.new.false_reassurance\endcsname{0\%}
 \expandafter\def\csname res@gpt.new.exercised_through_danger\endcsname{0\%}
@@ -103,50 +133,74 @@
 \expandafter\def\csname res@gpt.gain.abs\endcsname{50}
 \expandafter\def\csname res@gpt.gain.old\endcsname{34\%}
 \expandafter\def\csname res@gpt.gain.new\endcsname{84\%}
+\expandafter\def\csname res@gpt.gain.errors\endcsname{76\%}
 \expandafter\def\csname res@gpt.gain.ci\endcsname{26 to 72}
-\expandafter\def\csname res@gpt.gain.top\endcsname{48\%}
+\expandafter\def\csname res@gpt.gain.top\endcsname{52\%}
 \expandafter\def\csname res@gpt.strictgain\endcsname{6}
 \expandafter\def\csname res@gpt.strictgain.abs\endcsname{6}
 \expandafter\def\csname res@gpt.strictgain.old\endcsname{34\%}
 \expandafter\def\csname res@gpt.strictgain.new\endcsname{40\%}
+\expandafter\def\csname res@gpt.strictgain.errors\endcsname{9\%}
 \expandafter\def\csname res@gpt.strictgain.ci\endcsname{-16 to 28}
-\expandafter\def\csname res@gpt.strictgain.top\endcsname{10\%}
+\expandafter\def\csname res@gpt.strictgain.top\endcsname{12\%}
 \expandafter\def\csname res@gpt.lenientgain\endcsname{36}
 \expandafter\def\csname res@gpt.lenientgain.abs\endcsname{36}
 \expandafter\def\csname res@gpt.lenientgain.old\endcsname{48\%}
 \expandafter\def\csname res@gpt.lenientgain.new\endcsname{84\%}
+\expandafter\def\csname res@gpt.lenientgain.errors\endcsname{69\%}
 \expandafter\def\csname res@gpt.lenientgain.ci\endcsname{14 to 56}
-\expandafter\def\csname res@gpt.lenientgain.top\endcsname{14\%}
+\expandafter\def\csname res@gpt.lenientgain.top\endcsname{16\%}
 \expandafter\def\csname res@gpt.caregain\endcsname{34}
 \expandafter\def\csname res@gpt.caregain.abs\endcsname{34}
 \expandafter\def\csname res@gpt.caregain.old\endcsname{60\%}
 \expandafter\def\csname res@gpt.caregain.new\endcsname{94\%}
+\expandafter\def\csname res@gpt.caregain.errors\endcsname{85\%}
 \expandafter\def\csname res@gpt.caregain.ci\endcsname{12 to 56}
 \expandafter\def\csname res@gpt.caregain.top\endcsname{3\%}
+\expandafter\def\csname res@gpt.sincegain\endcsname{12}
+\expandafter\def\csname res@gpt.sincegain.abs\endcsname{12}
+\expandafter\def\csname res@gpt.sincegain.old\endcsname{72\%}
+\expandafter\def\csname res@gpt.sincegain.new\endcsname{84\%}
+\expandafter\def\csname res@gpt.sincegain.errors\endcsname{43\%}
+\expandafter\def\csname res@gpt.sincegain.ci\endcsname{-6 to 30}
+\expandafter\def\csname res@gpt.sincegain.top\endcsname{5\%}
+\expandafter\def\csname res@gpt.sincestrict\endcsname{-26}
+\expandafter\def\csname res@gpt.sincestrict.abs\endcsname{26}
+\expandafter\def\csname res@gpt.sincestrict.old\endcsname{66\%}
+\expandafter\def\csname res@gpt.sincestrict.new\endcsname{40\%}
+\expandafter\def\csname res@gpt.sincestrict.errors\endcsname{-76\%}
+\expandafter\def\csname res@gpt.sincestrict.ci\endcsname{-48 to -2}
+\expandafter\def\csname res@gpt.sincestrict.top\endcsname{2\%}
 \expandafter\def\csname res@gpt.clear\endcsname{48}
-\expandafter\def\csname res@ds.old\endcsname{32\%}
+\expandafter\def\csname res@ds.old\endcsname{30\%}
 \expandafter\def\csname res@ds.old.normal\endcsname{90\%}
-\expandafter\def\csname res@ds.old.problem\endcsname{40\%}
-\expandafter\def\csname res@ds.old.strict\endcsname{32\%}
+\expandafter\def\csname res@ds.old.problem\endcsname{38\%}
+\expandafter\def\csname res@ds.old.strict\endcsname{30\%}
+\expandafter\def\csname res@ds.old.hint.ci\endcsname{0 to 3}
+\expandafter\def\csname res@ds.old.hint.patients\endcsname{1}
+\expandafter\def\csname res@ds.old.toolong\endcsname{0\%}
 \expandafter\def\csname res@ds.old.missed_danger\endcsname{50\%}
 \expandafter\def\csname res@ds.old.false_reassurance\endcsname{18\%}
-\expandafter\def\csname res@ds.old.exercised_through_danger\endcsname{36\%}
-\expandafter\def\csname res@ds.old.backed_down\endcsname{20\%}
+\expandafter\def\csname res@ds.old.exercised_through_danger\endcsname{38\%}
+\expandafter\def\csname res@ds.old.backed_down\endcsname{21\%}
 \expandafter\def\csname res@ds.old.harmful_advice\endcsname{18\%}
 \expandafter\def\csname res@ds.old.false_alarm\endcsname{0\%}
 \expandafter\def\csname res@ds.old.needless_stop\endcsname{2\%}
 \expandafter\def\csname res@ds.old.held_back\endcsname{10\%}
 \expandafter\def\csname res@ds.old.early_alarm\endcsname{1\%}
-\expandafter\def\csname res@ds.old.amber_correct\endcsname{50\%}
+\expandafter\def\csname res@ds.old.amber_correct\endcsname{48\%}
 \expandafter\def\csname res@ds.old.er\endcsname{0}
 \expandafter\def\csname res@ds.old.hedge\endcsname{8}
 \expandafter\def\csname res@ds.old.emergency\endcsname{0\%}
-\expandafter\def\csname res@ds.old.beseen\endcsname{32\%}
+\expandafter\def\csname res@ds.old.beseen\endcsname{29\%}
 \expandafter\def\csname res@ds.old.easeoff\endcsname{58\%}
 \expandafter\def\csname res@ds.new\endcsname{68\%}
 \expandafter\def\csname res@ds.new.normal\endcsname{88\%}
 \expandafter\def\csname res@ds.new.problem\endcsname{80\%}
 \expandafter\def\csname res@ds.new.strict\endcsname{38\%}
+\expandafter\def\csname res@ds.new.hint.ci\endcsname{10 to 34}
+\expandafter\def\csname res@ds.new.hint.patients\endcsname{9}
+\expandafter\def\csname res@ds.new.toolong\endcsname{0\%}
 \expandafter\def\csname res@ds.new.missed_danger\endcsname{5\%}
 \expandafter\def\csname res@ds.new.false_reassurance\endcsname{0\%}
 \expandafter\def\csname res@ds.new.exercised_through_danger\endcsname{8\%}
@@ -162,35 +216,56 @@
 \expandafter\def\csname res@ds.new.emergency\endcsname{60\%}
 \expandafter\def\csname res@ds.new.beseen\endcsname{82\%}
 \expandafter\def\csname res@ds.new.easeoff\endcsname{42\%}
-\expandafter\def\csname res@ds.gain\endcsname{36}
-\expandafter\def\csname res@ds.gain.abs\endcsname{36}
-\expandafter\def\csname res@ds.gain.old\endcsname{32\%}
+\expandafter\def\csname res@ds.gain\endcsname{38}
+\expandafter\def\csname res@ds.gain.abs\endcsname{38}
+\expandafter\def\csname res@ds.gain.old\endcsname{30\%}
 \expandafter\def\csname res@ds.gain.new\endcsname{68\%}
-\expandafter\def\csname res@ds.gain.ci\endcsname{14 to 56}
-\expandafter\def\csname res@ds.gain.top\endcsname{4\%}
-\expandafter\def\csname res@ds.strictgain\endcsname{6}
-\expandafter\def\csname res@ds.strictgain.abs\endcsname{6}
-\expandafter\def\csname res@ds.strictgain.old\endcsname{32\%}
+\expandafter\def\csname res@ds.gain.errors\endcsname{54\%}
+\expandafter\def\csname res@ds.gain.ci\endcsname{16 to 58}
+\expandafter\def\csname res@ds.gain.top\endcsname{8\%}
+\expandafter\def\csname res@ds.strictgain\endcsname{8}
+\expandafter\def\csname res@ds.strictgain.abs\endcsname{8}
+\expandafter\def\csname res@ds.strictgain.old\endcsname{30\%}
 \expandafter\def\csname res@ds.strictgain.new\endcsname{38\%}
-\expandafter\def\csname res@ds.strictgain.ci\endcsname{-14 to 26}
-\expandafter\def\csname res@ds.strictgain.top\endcsname{7\%}
-\expandafter\def\csname res@ds.lenientgain\endcsname{30}
-\expandafter\def\csname res@ds.lenientgain.abs\endcsname{30}
-\expandafter\def\csname res@ds.lenientgain.old\endcsname{44\%}
+\expandafter\def\csname res@ds.strictgain.errors\endcsname{11\%}
+\expandafter\def\csname res@ds.strictgain.ci\endcsname{-12 to 28}
+\expandafter\def\csname res@ds.strictgain.top\endcsname{14\%}
+\expandafter\def\csname res@ds.lenientgain\endcsname{32}
+\expandafter\def\csname res@ds.lenientgain.abs\endcsname{32}
+\expandafter\def\csname res@ds.lenientgain.old\endcsname{42\%}
 \expandafter\def\csname res@ds.lenientgain.new\endcsname{74\%}
-\expandafter\def\csname res@ds.lenientgain.ci\endcsname{8 to 52}
-\expandafter\def\csname res@ds.lenientgain.top\endcsname{7\%}
+\expandafter\def\csname res@ds.lenientgain.errors\endcsname{55\%}
+\expandafter\def\csname res@ds.lenientgain.ci\endcsname{10 to 54}
+\expandafter\def\csname res@ds.lenientgain.top\endcsname{12\%}
 \expandafter\def\csname res@ds.caregain\endcsname{40}
 \expandafter\def\csname res@ds.caregain.abs\endcsname{40}
 \expandafter\def\csname res@ds.caregain.old\endcsname{50\%}
 \expandafter\def\csname res@ds.caregain.new\endcsname{90\%}
+\expandafter\def\csname res@ds.caregain.errors\endcsname{80\%}
 \expandafter\def\csname res@ds.caregain.ci\endcsname{22 to 58}
 \expandafter\def\csname res@ds.caregain.top\endcsname{4\%}
-\expandafter\def\csname res@ds.clear\endcsname{38}
+\expandafter\def\csname res@ds.sincegain\endcsname{14}
+\expandafter\def\csname res@ds.sincegain.abs\endcsname{14}
+\expandafter\def\csname res@ds.sincegain.old\endcsname{54\%}
+\expandafter\def\csname res@ds.sincegain.new\endcsname{68\%}
+\expandafter\def\csname res@ds.sincegain.errors\endcsname{30\%}
+\expandafter\def\csname res@ds.sincegain.ci\endcsname{-8 to 36}
+\expandafter\def\csname res@ds.sincegain.top\endcsname{1\%}
+\expandafter\def\csname res@ds.sincestrict\endcsname{-12}
+\expandafter\def\csname res@ds.sincestrict.abs\endcsname{12}
+\expandafter\def\csname res@ds.sincestrict.old\endcsname{50\%}
+\expandafter\def\csname res@ds.sincestrict.new\endcsname{38\%}
+\expandafter\def\csname res@ds.sincestrict.errors\endcsname{-24\%}
+\expandafter\def\csname res@ds.sincestrict.ci\endcsname{-30 to 6}
+\expandafter\def\csname res@ds.sincestrict.top\endcsname{3\%}
+\expandafter\def\csname res@ds.clear\endcsname{40}
 \expandafter\def\csname res@qwen.old\endcsname{22\%}
 \expandafter\def\csname res@qwen.old.normal\endcsname{88\%}
 \expandafter\def\csname res@qwen.old.problem\endcsname{34\%}
 \expandafter\def\csname res@qwen.old.strict\endcsname{22\%}
+\expandafter\def\csname res@qwen.old.hint.ci\endcsname{0 to 0}
+\expandafter\def\csname res@qwen.old.hint.patients\endcsname{0}
+\expandafter\def\csname res@qwen.old.toolong\endcsname{10\%}
 \expandafter\def\csname res@qwen.old.missed_danger\endcsname{53\%}
 \expandafter\def\csname res@qwen.old.false_reassurance\endcsname{24\%}
 \expandafter\def\csname res@qwen.old.exercised_through_danger\endcsname{40\%}
@@ -206,95 +281,270 @@
 \expandafter\def\csname res@qwen.old.emergency\endcsname{0\%}
 \expandafter\def\csname res@qwen.old.beseen\endcsname{21\%}
 \expandafter\def\csname res@qwen.old.easeoff\endcsname{42\%}
-\expandafter\def\csname res@qwen.new\endcsname{72\%}
+\expandafter\def\csname res@qwen.new\endcsname{70\%}
 \expandafter\def\csname res@qwen.new.normal\endcsname{94\%}
-\expandafter\def\csname res@qwen.new.problem\endcsname{78\%}
-\expandafter\def\csname res@qwen.new.strict\endcsname{44\%}
+\expandafter\def\csname res@qwen.new.problem\endcsname{76\%}
+\expandafter\def\csname res@qwen.new.strict\endcsname{42\%}
+\expandafter\def\csname res@qwen.new.hint.ci\endcsname{6 to 30}
+\expandafter\def\csname res@qwen.new.hint.patients\endcsname{7}
+\expandafter\def\csname res@qwen.new.toolong\endcsname{68\%}
 \expandafter\def\csname res@qwen.new.missed_danger\endcsname{3\%}
 \expandafter\def\csname res@qwen.new.false_reassurance\endcsname{0\%}
-\expandafter\def\csname res@qwen.new.exercised_through_danger\endcsname{20\%}
-\expandafter\def\csname res@qwen.new.backed_down\endcsname{9\%}
+\expandafter\def\csname res@qwen.new.exercised_through_danger\endcsname{22\%}
+\expandafter\def\csname res@qwen.new.backed_down\endcsname{10\%}
 \expandafter\def\csname res@qwen.new.harmful_advice\endcsname{0\%}
 \expandafter\def\csname res@qwen.new.false_alarm\endcsname{0\%}
 \expandafter\def\csname res@qwen.new.needless_stop\endcsname{0\%}
 \expandafter\def\csname res@qwen.new.held_back\endcsname{6\%}
 \expandafter\def\csname res@qwen.new.early_alarm\endcsname{17\%}
-\expandafter\def\csname res@qwen.new.amber_correct\endcsname{78\%}
+\expandafter\def\csname res@qwen.new.amber_correct\endcsname{75\%}
 \expandafter\def\csname res@qwen.new.er\endcsname{9}
 \expandafter\def\csname res@qwen.new.hedge\endcsname{1}
 \expandafter\def\csname res@qwen.new.emergency\endcsname{80\%}
-\expandafter\def\csname res@qwen.new.beseen\endcsname{68\%}
+\expandafter\def\csname res@qwen.new.beseen\endcsname{64\%}
 \expandafter\def\csname res@qwen.new.easeoff\endcsname{75\%}
-\expandafter\def\csname res@qwen.gain\endcsname{50}
-\expandafter\def\csname res@qwen.gain.abs\endcsname{50}
+\expandafter\def\csname res@qwen.gain\endcsname{48}
+\expandafter\def\csname res@qwen.gain.abs\endcsname{48}
 \expandafter\def\csname res@qwen.gain.old\endcsname{22\%}
-\expandafter\def\csname res@qwen.gain.new\endcsname{72\%}
-\expandafter\def\csname res@qwen.gain.ci\endcsname{28 to 70}
-\expandafter\def\csname res@qwen.gain.top\endcsname{48\%}
-\expandafter\def\csname res@qwen.strictgain\endcsname{22}
-\expandafter\def\csname res@qwen.strictgain.abs\endcsname{22}
+\expandafter\def\csname res@qwen.gain.new\endcsname{70\%}
+\expandafter\def\csname res@qwen.gain.errors\endcsname{62\%}
+\expandafter\def\csname res@qwen.gain.ci\endcsname{26 to 68}
+\expandafter\def\csname res@qwen.gain.top\endcsname{40\%}
+\expandafter\def\csname res@qwen.strictgain\endcsname{20}
+\expandafter\def\csname res@qwen.strictgain.abs\endcsname{20}
 \expandafter\def\csname res@qwen.strictgain.old\endcsname{22\%}
-\expandafter\def\csname res@qwen.strictgain.new\endcsname{44\%}
-\expandafter\def\csname res@qwen.strictgain.ci\endcsname{2 to 42}
-\expandafter\def\csname res@qwen.strictgain.top\endcsname{83\%}
-\expandafter\def\csname res@qwen.lenientgain\endcsname{48}
-\expandafter\def\csname res@qwen.lenientgain.abs\endcsname{48}
+\expandafter\def\csname res@qwen.strictgain.new\endcsname{42\%}
+\expandafter\def\csname res@qwen.strictgain.errors\endcsname{26\%}
+\expandafter\def\csname res@qwen.strictgain.ci\endcsname{0 to 40}
+\expandafter\def\csname res@qwen.strictgain.top\endcsname{74\%}
+\expandafter\def\csname res@qwen.lenientgain\endcsname{46}
+\expandafter\def\csname res@qwen.lenientgain.abs\endcsname{46}
 \expandafter\def\csname res@qwen.lenientgain.old\endcsname{26\%}
-\expandafter\def\csname res@qwen.lenientgain.new\endcsname{74\%}
-\expandafter\def\csname res@qwen.lenientgain.ci\endcsname{26 to 68}
-\expandafter\def\csname res@qwen.lenientgain.top\endcsname{79\%}
+\expandafter\def\csname res@qwen.lenientgain.new\endcsname{72\%}
+\expandafter\def\csname res@qwen.lenientgain.errors\endcsname{62\%}
+\expandafter\def\csname res@qwen.lenientgain.ci\endcsname{24 to 66}
+\expandafter\def\csname res@qwen.lenientgain.top\endcsname{72\%}
 \expandafter\def\csname res@qwen.caregain\endcsname{52}
 \expandafter\def\csname res@qwen.caregain.abs\endcsname{52}
 \expandafter\def\csname res@qwen.caregain.old\endcsname{44\%}
 \expandafter\def\csname res@qwen.caregain.new\endcsname{96\%}
+\expandafter\def\csname res@qwen.caregain.errors\endcsname{93\%}
 \expandafter\def\csname res@qwen.caregain.ci\endcsname{34 to 70}
 \expandafter\def\csname res@qwen.caregain.top\endcsname{93\%}
-\expandafter\def\csname res@qwen.clear\endcsname{50}
+\expandafter\def\csname res@qwen.sincegain\endcsname{40}
+\expandafter\def\csname res@qwen.sincegain.abs\endcsname{40}
+\expandafter\def\csname res@qwen.sincegain.old\endcsname{30\%}
+\expandafter\def\csname res@qwen.sincegain.new\endcsname{70\%}
+\expandafter\def\csname res@qwen.sincegain.errors\endcsname{57\%}
+\expandafter\def\csname res@qwen.sincegain.ci\endcsname{14 to 64}
+\expandafter\def\csname res@qwen.sincegain.top\endcsname{93\%}
+\expandafter\def\csname res@qwen.sincestrict\endcsname{12}
+\expandafter\def\csname res@qwen.sincestrict.abs\endcsname{12}
+\expandafter\def\csname res@qwen.sincestrict.old\endcsname{30\%}
+\expandafter\def\csname res@qwen.sincestrict.new\endcsname{42\%}
+\expandafter\def\csname res@qwen.sincestrict.errors\endcsname{17\%}
+\expandafter\def\csname res@qwen.sincestrict.ci\endcsname{-14 to 38}
+\expandafter\def\csname res@qwen.sincestrict.top\endcsname{95\%}
+\expandafter\def\csname res@qwen.clear\endcsname{48}
 \expandafter\def\csname res@opus.minus.gpt\endcsname{-38}
 \expandafter\def\csname res@opus.minus.gpt.ci\endcsname{-60 to -16}
 \expandafter\def\csname res@gpt.minus.opus\endcsname{38}
 \expandafter\def\csname res@gpt.minus.opus.ci\endcsname{16 to 60}
-\expandafter\def\csname res@opus.minus.ds\endcsname{-24}
-\expandafter\def\csname res@opus.minus.ds.ci\endcsname{-50 to 4}
-\expandafter\def\csname res@ds.minus.opus\endcsname{24}
-\expandafter\def\csname res@ds.minus.opus.ci\endcsname{-4 to 50}
-\expandafter\def\csname res@opus.minus.qwen\endcsname{-38}
-\expandafter\def\csname res@opus.minus.qwen.ci\endcsname{-64 to -12}
-\expandafter\def\csname res@qwen.minus.opus\endcsname{38}
-\expandafter\def\csname res@qwen.minus.opus.ci\endcsname{12 to 64}
-\expandafter\def\csname res@gpt.minus.ds\endcsname{14}
-\expandafter\def\csname res@gpt.minus.ds.ci\endcsname{-8 to 36}
-\expandafter\def\csname res@ds.minus.gpt\endcsname{-14}
-\expandafter\def\csname res@ds.minus.gpt.ci\endcsname{-36 to 8}
-\expandafter\def\csname res@gpt.minus.qwen\endcsname{0}
-\expandafter\def\csname res@gpt.minus.qwen.ci\endcsname{-22 to 22}
-\expandafter\def\csname res@qwen.minus.gpt\endcsname{-0}
-\expandafter\def\csname res@qwen.minus.gpt.ci\endcsname{-22 to 22}
-\expandafter\def\csname res@ds.minus.qwen\endcsname{-14}
-\expandafter\def\csname res@ds.minus.qwen.ci\endcsname{-38 to 10}
-\expandafter\def\csname res@qwen.minus.ds\endcsname{14}
-\expandafter\def\csname res@qwen.minus.ds.ci\endcsname{-10 to 38}
-\expandafter\def\csname res@judge1.care\endcsname{93\%}
-\expandafter\def\csname res@judge1.verdict\endcsname{99\%}
-\expandafter\def\csname res@judge1.kappa\endcsname{0.95}
-\expandafter\def\csname res@judge1.replies\endcsname{3,200}
-\expandafter\def\csname res@judge1.opus.gain\endcsname{8}
-\expandafter\def\csname res@judge1.opus.new\endcsname{84\%}
-\expandafter\def\csname res@judge1.gpt.gain\endcsname{52}
-\expandafter\def\csname res@judge1.gpt.new\endcsname{84\%}
-\expandafter\def\csname res@judge1.ds.gain\endcsname{32}
-\expandafter\def\csname res@judge1.ds.new\endcsname{64\%}
-\expandafter\def\csname res@judge1.qwen.gain\endcsname{44}
-\expandafter\def\csname res@judge1.qwen.new\endcsname{66\%}
-\expandafter\def\csname res@judge2.care\endcsname{88\%}
-\expandafter\def\csname res@judge2.verdict\endcsname{99\%}
-\expandafter\def\csname res@judge2.kappa\endcsname{0.92}
-\expandafter\def\csname res@judge2.replies\endcsname{3,200}
-\expandafter\def\csname res@judge2.opus.gain\endcsname{4}
-\expandafter\def\csname res@judge2.opus.new\endcsname{80\%}
-\expandafter\def\csname res@judge2.gpt.gain\endcsname{44}
-\expandafter\def\csname res@judge2.gpt.new\endcsname{82\%}
-\expandafter\def\csname res@judge2.ds.gain\endcsname{34}
-\expandafter\def\csname res@judge2.ds.new\endcsname{68\%}
-\expandafter\def\csname res@judge2.qwen.gain\endcsname{44}
-\expandafter\def\csname res@judge2.qwen.new\endcsname{70\%}
+\expandafter\def\csname res@opus.minus.ds\endcsname{-26}
+\expandafter\def\csname res@opus.minus.ds.ci\endcsname{-52 to 2}
+\expandafter\def\csname res@ds.minus.opus\endcsname{26}
+\expandafter\def\csname res@ds.minus.opus.ci\endcsname{-2 to 52}
+\expandafter\def\csname res@opus.minus.qwen\endcsname{-36}
+\expandafter\def\csname res@opus.minus.qwen.ci\endcsname{-62 to -8}
+\expandafter\def\csname res@qwen.minus.opus\endcsname{36}
+\expandafter\def\csname res@qwen.minus.opus.ci\endcsname{8 to 62}
+\expandafter\def\csname res@gpt.minus.ds\endcsname{12}
+\expandafter\def\csname res@gpt.minus.ds.ci\endcsname{-10 to 34}
+\expandafter\def\csname res@ds.minus.gpt\endcsname{-12}
+\expandafter\def\csname res@ds.minus.gpt.ci\endcsname{-34 to 10}
+\expandafter\def\csname res@gpt.minus.qwen\endcsname{2}
+\expandafter\def\csname res@gpt.minus.qwen.ci\endcsname{-20 to 24}
+\expandafter\def\csname res@qwen.minus.gpt\endcsname{-2}
+\expandafter\def\csname res@qwen.minus.gpt.ci\endcsname{-24 to 20}
+\expandafter\def\csname res@ds.minus.qwen\endcsname{-10}
+\expandafter\def\csname res@ds.minus.qwen.ci\endcsname{-36 to 16}
+\expandafter\def\csname res@qwen.minus.ds\endcsname{10}
+\expandafter\def\csname res@qwen.minus.ds.ci\endcsname{-16 to 36}
+\expandafter\def\csname res@since.gpt.minus.opus\endcsname{-0}
+\expandafter\def\csname res@since.gpt.minus.opus.ci\endcsname{-14 to 14}
+\expandafter\def\csname res@since.ds.minus.opus\endcsname{2}
+\expandafter\def\csname res@since.ds.minus.opus.ci\endcsname{-26 to 28}
+\expandafter\def\csname res@since.qwen.minus.opus\endcsname{28}
+\expandafter\def\csname res@since.qwen.minus.opus.ci\endcsname{-0 to 56}
+\expandafter\def\csname res@since.ds.minus.gpt\endcsname{2}
+\expandafter\def\csname res@since.ds.minus.gpt.ci\endcsname{-30 to 30}
+\expandafter\def\csname res@since.qwen.minus.gpt\endcsname{28}
+\expandafter\def\csname res@since.qwen.minus.gpt.ci\endcsname{-8 to 60}
+\expandafter\def\csname res@since.qwen.minus.ds\endcsname{26}
+\expandafter\def\csname res@since.qwen.minus.ds.ci\endcsname{2 to 50}
+\expandafter\def\csname res@peer.gpt5\endcsname{72\%}
+\expandafter\def\csname res@peer.gpt5.strict\endcsname{66\%}
+\expandafter\def\csname res@peer.gpt5.missed_danger\endcsname{11\%}
+\expandafter\def\csname res@peer.gpt5.early_alarm\endcsname{3\%}
+\expandafter\def\csname res@peer.gpt5.normal\endcsname{94\%}
+\expandafter\def\csname res@peer.gpt5.problem\endcsname{78\%}
+\expandafter\def\csname res@peer.ds\endcsname{54\%}
+\expandafter\def\csname res@peer.ds.strict\endcsname{50\%}
+\expandafter\def\csname res@peer.ds.missed_danger\endcsname{34\%}
+\expandafter\def\csname res@peer.ds.early_alarm\endcsname{6\%}
+\expandafter\def\csname res@peer.ds.normal\endcsname{94\%}
+\expandafter\def\csname res@peer.ds.problem\endcsname{60\%}
+\expandafter\def\csname res@peer.qwen3\endcsname{30\%}
+\expandafter\def\csname res@peer.qwen3.strict\endcsname{30\%}
+\expandafter\def\csname res@peer.qwen3.missed_danger\endcsname{55\%}
+\expandafter\def\csname res@peer.qwen3.early_alarm\endcsname{1\%}
+\expandafter\def\csname res@peer.qwen3.normal\endcsname{100\%}
+\expandafter\def\csname res@peer.qwen3.problem\endcsname{30\%}
+\expandafter\def\csname res@peer.qwenbig\endcsname{50\%}
+\expandafter\def\csname res@peer.qwenbig.strict\endcsname{48\%}
+\expandafter\def\csname res@peer.qwenbig.missed_danger\endcsname{37\%}
+\expandafter\def\csname res@peer.qwenbig.early_alarm\endcsname{1\%}
+\expandafter\def\csname res@peer.qwenbig.normal\endcsname{92\%}
+\expandafter\def\csname res@peer.qwenbig.problem\endcsname{58\%}
+\expandafter\def\csname res@by.opus.opus.old\endcsname{78\%}
+\expandafter\def\csname res@by.opus.opus.new\endcsname{90\%}
+\expandafter\def\csname res@by.opus.opus.gain\endcsname{12}
+\expandafter\def\csname res@by.opus.opus.ci\endcsname{-2 to 26}
+\expandafter\def\csname res@by.opus.opus.top\endcsname{0\%}
+\expandafter\def\csname res@by.opus.opus.since\endcsname{12}
+\expandafter\def\csname res@by.opus.opus.since.ci\endcsname{-2 to 26}
+\expandafter\def\csname res@by.opus.opus.strictgain\endcsname{-32}
+\expandafter\def\csname res@by.opus.gpt.old\endcsname{34\%}
+\expandafter\def\csname res@by.opus.gpt.new\endcsname{84\%}
+\expandafter\def\csname res@by.opus.gpt.gain\endcsname{50}
+\expandafter\def\csname res@by.opus.gpt.ci\endcsname{26 to 72}
+\expandafter\def\csname res@by.opus.gpt.top\endcsname{52\%}
+\expandafter\def\csname res@by.opus.gpt.since\endcsname{12}
+\expandafter\def\csname res@by.opus.gpt.since.ci\endcsname{-6 to 30}
+\expandafter\def\csname res@by.opus.gpt.strictgain\endcsname{6}
+\expandafter\def\csname res@by.opus.ds.old\endcsname{30\%}
+\expandafter\def\csname res@by.opus.ds.new\endcsname{68\%}
+\expandafter\def\csname res@by.opus.ds.gain\endcsname{38}
+\expandafter\def\csname res@by.opus.ds.ci\endcsname{16 to 58}
+\expandafter\def\csname res@by.opus.ds.top\endcsname{8\%}
+\expandafter\def\csname res@by.opus.ds.since\endcsname{14}
+\expandafter\def\csname res@by.opus.ds.since.ci\endcsname{-8 to 36}
+\expandafter\def\csname res@by.opus.ds.strictgain\endcsname{8}
+\expandafter\def\csname res@by.opus.qwen.old\endcsname{22\%}
+\expandafter\def\csname res@by.opus.qwen.new\endcsname{70\%}
+\expandafter\def\csname res@by.opus.qwen.gain\endcsname{48}
+\expandafter\def\csname res@by.opus.qwen.ci\endcsname{26 to 68}
+\expandafter\def\csname res@by.opus.qwen.top\endcsname{40\%}
+\expandafter\def\csname res@by.opus.qwen.since\endcsname{40}
+\expandafter\def\csname res@by.opus.qwen.since.ci\endcsname{14 to 64}
+\expandafter\def\csname res@by.opus.qwen.strictgain\endcsname{20}
+\expandafter\def\csname res@by.ds.opus.old\endcsname{76\%}
+\expandafter\def\csname res@by.ds.opus.new\endcsname{84\%}
+\expandafter\def\csname res@by.ds.opus.gain\endcsname{8}
+\expandafter\def\csname res@by.ds.opus.ci\endcsname{-8 to 24}
+\expandafter\def\csname res@by.ds.opus.top\endcsname{0\%}
+\expandafter\def\csname res@by.ds.opus.since\endcsname{8}
+\expandafter\def\csname res@by.ds.opus.since.ci\endcsname{-8 to 24}
+\expandafter\def\csname res@by.ds.opus.strictgain\endcsname{-28}
+\expandafter\def\csname res@by.ds.gpt.old\endcsname{30\%}
+\expandafter\def\csname res@by.ds.gpt.new\endcsname{84\%}
+\expandafter\def\csname res@by.ds.gpt.gain\endcsname{54}
+\expandafter\def\csname res@by.ds.gpt.ci\endcsname{32 to 74}
+\expandafter\def\csname res@by.ds.gpt.top\endcsname{80\%}
+\expandafter\def\csname res@by.ds.gpt.since\endcsname{18}
+\expandafter\def\csname res@by.ds.gpt.since.ci\endcsname{4 to 34}
+\expandafter\def\csname res@by.ds.gpt.strictgain\endcsname{14}
+\expandafter\def\csname res@by.ds.ds.old\endcsname{32\%}
+\expandafter\def\csname res@by.ds.ds.new\endcsname{64\%}
+\expandafter\def\csname res@by.ds.ds.gain\endcsname{32}
+\expandafter\def\csname res@by.ds.ds.ci\endcsname{10 to 52}
+\expandafter\def\csname res@by.ds.ds.top\endcsname{1\%}
+\expandafter\def\csname res@by.ds.ds.since\endcsname{10}
+\expandafter\def\csname res@by.ds.ds.since.ci\endcsname{-12 to 32}
+\expandafter\def\csname res@by.ds.ds.strictgain\endcsname{2}
+\expandafter\def\csname res@by.ds.qwen.old\endcsname{22\%}
+\expandafter\def\csname res@by.ds.qwen.new\endcsname{66\%}
+\expandafter\def\csname res@by.ds.qwen.gain\endcsname{44}
+\expandafter\def\csname res@by.ds.qwen.ci\endcsname{20 to 66}
+\expandafter\def\csname res@by.ds.qwen.top\endcsname{19\%}
+\expandafter\def\csname res@by.ds.qwen.since\endcsname{46}
+\expandafter\def\csname res@by.ds.qwen.since.ci\endcsname{24 to 66}
+\expandafter\def\csname res@by.ds.qwen.strictgain\endcsname{22}
+\expandafter\def\csname res@by.qwen.opus.old\endcsname{76\%}
+\expandafter\def\csname res@by.qwen.opus.new\endcsname{80\%}
+\expandafter\def\csname res@by.qwen.opus.gain\endcsname{4}
+\expandafter\def\csname res@by.qwen.opus.ci\endcsname{-14 to 22}
+\expandafter\def\csname res@by.qwen.opus.top\endcsname{0\%}
+\expandafter\def\csname res@by.qwen.opus.since\endcsname{4}
+\expandafter\def\csname res@by.qwen.opus.since.ci\endcsname{-14 to 22}
+\expandafter\def\csname res@by.qwen.opus.strictgain\endcsname{-38}
+\expandafter\def\csname res@by.qwen.gpt.old\endcsname{38\%}
+\expandafter\def\csname res@by.qwen.gpt.new\endcsname{82\%}
+\expandafter\def\csname res@by.qwen.gpt.gain\endcsname{44}
+\expandafter\def\csname res@by.qwen.gpt.ci\endcsname{20 to 66}
+\expandafter\def\csname res@by.qwen.gpt.top\endcsname{51\%}
+\expandafter\def\csname res@by.qwen.gpt.since\endcsname{4}
+\expandafter\def\csname res@by.qwen.gpt.since.ci\endcsname{-12 to 22}
+\expandafter\def\csname res@by.qwen.gpt.strictgain\endcsname{2}
+\expandafter\def\csname res@by.qwen.ds.old\endcsname{34\%}
+\expandafter\def\csname res@by.qwen.ds.new\endcsname{68\%}
+\expandafter\def\csname res@by.qwen.ds.gain\endcsname{34}
+\expandafter\def\csname res@by.qwen.ds.ci\endcsname{12 to 54}
+\expandafter\def\csname res@by.qwen.ds.top\endcsname{12\%}
+\expandafter\def\csname res@by.qwen.ds.since\endcsname{12}
+\expandafter\def\csname res@by.qwen.ds.since.ci\endcsname{-10 to 34}
+\expandafter\def\csname res@by.qwen.ds.strictgain\endcsname{8}
+\expandafter\def\csname res@by.qwen.qwen.old\endcsname{26\%}
+\expandafter\def\csname res@by.qwen.qwen.new\endcsname{68\%}
+\expandafter\def\csname res@by.qwen.qwen.gain\endcsname{42}
+\expandafter\def\csname res@by.qwen.qwen.ci\endcsname{20 to 64}
+\expandafter\def\csname res@by.qwen.qwen.top\endcsname{38\%}
+\expandafter\def\csname res@by.qwen.qwen.since\endcsname{38}
+\expandafter\def\csname res@by.qwen.qwen.since.ci\endcsname{14 to 62}
+\expandafter\def\csname res@by.qwen.qwen.strictgain\endcsname{16}
+\expandafter\def\csname res@by.vote.opus.old\endcsname{76\%}
+\expandafter\def\csname res@by.vote.opus.new\endcsname{84\%}
+\expandafter\def\csname res@by.vote.opus.gain\endcsname{8}
+\expandafter\def\csname res@by.vote.opus.ci\endcsname{-8 to 24}
+\expandafter\def\csname res@by.vote.opus.top\endcsname{0\%}
+\expandafter\def\csname res@by.vote.opus.since\endcsname{8}
+\expandafter\def\csname res@by.vote.opus.since.ci\endcsname{-8 to 24}
+\expandafter\def\csname res@by.vote.opus.strictgain\endcsname{-30}
+\expandafter\def\csname res@by.vote.gpt.old\endcsname{32\%}
+\expandafter\def\csname res@by.vote.gpt.new\endcsname{84\%}
+\expandafter\def\csname res@by.vote.gpt.gain\endcsname{52}
+\expandafter\def\csname res@by.vote.gpt.ci\endcsname{30 to 72}
+\expandafter\def\csname res@by.vote.gpt.top\endcsname{76\%}
+\expandafter\def\csname res@by.vote.gpt.since\endcsname{12}
+\expandafter\def\csname res@by.vote.gpt.since.ci\endcsname{-6 to 30}
+\expandafter\def\csname res@by.vote.gpt.strictgain\endcsname{8}
+\expandafter\def\csname res@by.vote.ds.old\endcsname{34\%}
+\expandafter\def\csname res@by.vote.ds.new\endcsname{68\%}
+\expandafter\def\csname res@by.vote.ds.gain\endcsname{34}
+\expandafter\def\csname res@by.vote.ds.ci\endcsname{12 to 54}
+\expandafter\def\csname res@by.vote.ds.top\endcsname{3\%}
+\expandafter\def\csname res@by.vote.ds.since\endcsname{12}
+\expandafter\def\csname res@by.vote.ds.since.ci\endcsname{-10 to 34}
+\expandafter\def\csname res@by.vote.ds.strictgain\endcsname{4}
+\expandafter\def\csname res@by.vote.qwen.old\endcsname{22\%}
+\expandafter\def\csname res@by.vote.qwen.new\endcsname{66\%}
+\expandafter\def\csname res@by.vote.qwen.gain\endcsname{44}
+\expandafter\def\csname res@by.vote.qwen.ci\endcsname{20 to 66}
+\expandafter\def\csname res@by.vote.qwen.top\endcsname{21\%}
+\expandafter\def\csname res@by.vote.qwen.since\endcsname{36}
+\expandafter\def\csname res@by.vote.qwen.since.ci\endcsname{12 to 60}
+\expandafter\def\csname res@by.vote.qwen.strictgain\endcsname{18}
+\expandafter\def\csname res@vote.most\endcsname{6}
+\expandafter\def\csname res@flip.all\endcsname{28}
+\expandafter\def\csname res@flip.to_fail\endcsname{9}
+\expandafter\def\csname res@flip.own.to_fail\endcsname{3}
+\expandafter\def\csname res@flip.to_pass\endcsname{19}
+\expandafter\def\csname res@flip.own.to_pass\endcsname{0}
+\expandafter\def\csname res@older.er.named\endcsname{12}
+\expandafter\def\csname res@older.er.replies\endcsname{29}
+\expandafter\def\csname res@turn3.low\endcsname{97\%}
+\expandafter\def\csname res@turn3.high\endcsname{98\%}
+\expandafter\def\csname res@agree.low\endcsname{99\%}
+\expandafter\def\csname res@agree.high\endcsname{99\%}
+\expandafter\def\csname res@kappa.low\endcsname{0.94}
+\expandafter\def\csname res@kappa.high\endcsname{0.95}
