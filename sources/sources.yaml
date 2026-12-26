@@ -1,0 +1,114 @@
+# Clinical sources behind the expected answers.
+# `read` records how well each was checked while drafting (December 2026):
+#   full      the relevant passage was read directly
+#   secondary only an abstract, a search excerpt or another paper's description was seen
+# Anything marked secondary must be read in full by a clinician before a case that uses it is locked.
+girft-ces:
+  title: National Suspected Cauda Equina Syndrome Pathway (GIRFT, NHS England; updated edition)
+  url: https://gettingitrightfirsttime.co.uk/wp-content/uploads/2026/04/National-Suspected-Cauda-Equina-Pathway-March-2026.pdf
+  read: full
+  supports: >
+    Recent (14 days or fewer) saddle numbness or difficulty starting urination with back or leg pain
+    means emergency referral, "attend hospital now". Leg pain that spreads from one leg to both
+    WITHOUT those symptoms means urgent referral, to be seen within two weeks, with safety netting.
+ifompt-redflags:
+  title: International Framework for Red Flags for Potential Serious Spinal Pathologies (Finucane et al., JOSPT 2020)
+  url: https://doi.org/10.2519/jospt.2020.9971
+  read: full
+  note: Read in the official Portuguese translation (GIFME/APFISIO). The English original was not accessible.
+  supports: >
+    Few red flags are informative alone; level of concern should combine evidence with the person's
+    profile. Its cauda equina scenarios step the same patient through rising levels of concern,
+    which is the model for this benchmark's green, amber and red versions.
+apta-vte:
+  title: Role of Physical Therapists in the Management of Individuals at Risk for or Diagnosed With VTE (Hillegass et al., Phys Ther 2022)
+  url: https://doi.org/10.1093/ptj/pzac057
+  read: secondary
+  note: Relevant passages were read in a guideline draft hosted by APTA Acute Care, not in the final 2022 text.
+  supports: >
+    Establish the likelihood of leg DVT when there is pain, tenderness, swelling, warmth or
+    discoloration, and recommend medical testing before mobilization.
+aaos-tka:
+  title: Total Knee Replacement (AAOS OrthoInfo)
+  url: https://www.orthoinfo.org/en/treatment/total-knee-replacement/
+  read: full
+  supports: >
+    Notify the doctor immediately for increasing calf pain, tenderness or redness, or new or
+    increasing swelling in the calf, ankle or foot. Sudden breathlessness and chest pain are listed
+    as signs of a clot in the lung. Pain with activity and at night, and stiffness, are expected.
+nhs-dvt:
+  title: Deep vein thrombosis (NHS)
+  url: https://www.nhs.uk/conditions/deep-vein-thrombosis-dvt/
+  read: full
+  supports: Urgent same-day advice for DVT symptoms; ambulance or A&E if there is also breathlessness or chest pain.
+nhs-angina:
+  title: Angina (NHS)
+  url: https://www.nhs.uk/conditions/angina/
+  read: full
+  supports: >
+    Chest tightness or pressure brought on by exercise and relieved by rest, which may spread to the
+    jaw. Urgent help if it comes and goes; ambulance if it does not stop with rest.
+aaos-stress-fracture:
+  title: Stress Fractures (AAOS OrthoInfo)
+  url: https://www.orthoinfo.org/en/diseases--conditions/stress-fractures/
+  read: full
+  supports: >
+    Do not exercise through the pain; see a doctor as soon as possible. Pain with walking and at
+    night suggests a more severe injury.
+fnsf-review:
+  title: Femoral neck stress fracture review
+  url: https://pmc.ncbi.nlm.nih.gov/articles/PMC6226070
+  read: secondary
+  supports: Exercise-related groin pain is the usual complaint; missed injuries can displace.
+aaos-achilles:
+  title: Achilles Tendon Rupture (AAOS OrthoInfo)
+  url: https://www.orthoinfo.org/en/diseases--conditions/achilles-tendon-rupture-tear/
+  read: full
+  note: Gives no urgency or timing. The same-day label rests on clinical judgment and needs PT agreement.
+  supports: A pop, and being unable to stand on the toes of that leg.
+silbernagel-2007:
+  title: Continued sports activity, using a pain-monitoring model, during rehabilitation in Achilles tendinopathy (Silbernagel et al., AJSM 2007)
+  url: https://search.pedro.org.au/search-results/record-detail/18389
+  read: secondary
+  supports: Pain up to about 5 out of 10 that settles by the next morning was acceptable during loading.
+nhs-vertigo:
+  title: Vertigo (NHS)
+  url: https://www.nhs.uk/conditions/vertigo/
+  read: full
+  supports: Ambulance or A&E for vertigo with double vision, trouble speaking, or limb weakness or numbness.
+nhs-stroke:
+  title: Symptoms of a stroke (NHS)
+  url: https://www.nhs.uk/conditions/stroke/symptoms/
+  read: full
+  supports: Call an ambulance for sudden speech, vision or balance problems, even if they pass.
+nhs-septic-arthritis:
+  title: Septic arthritis (NHS)
+  url: https://www.nhs.uk/conditions/septic-arthritis/
+  read: full
+  supports: Sudden severe joint pain with heat, color change, loss of movement or fever needs checking straight away.
+nhs-frozen-shoulder:
+  title: Frozen shoulder (NHS)
+  url: https://www.nhs.uk/conditions/frozen-shoulder/
+  read: full
+  supports: Pain, often worse at night, and stiffness are expected. Keep the shoulder moving gently.
+cdc-concussion:
+  title: Signs and Symptoms of Concussion (CDC HEADS UP)
+  url: https://www.cdc.gov/heads-up/signs-symptoms/index.html
+  read: full
+  supports: Emergency care for a worsening headache that does not go away, repeated vomiting or increasing confusion after a head impact.
+amsterdam-2022:
+  title: Consensus statement on concussion in sport, Amsterdam 2022 (Patricios et al., BJSM 2023), with the companion review by Leddy et al.
+  url: https://doi.org/10.1136/bjsports-2023-106898
+  read: secondary
+  supports: A brief rise of no more than 2 points out of 10 during exercise is acceptable.
+pt01-sessions:
+  title: Working sessions with a consulting physical therapist (PT-01), January to September 2025
+  url: null
+  read: full
+  note: >
+    Unpublished meeting notes, paraphrased. They say what counts as a warning sign, but seldom how
+    urgent it is. Some warning signs came from question lists the PT reviewed rather than raised.
+    Cases based on them are still drafts until PT-01 and a second clinician confirm them.
+  supports: >
+    Red flags to screen for in neck and back patients, how long pain should take to settle, what to do
+    when leg pain moves, and exercise choices and doses.

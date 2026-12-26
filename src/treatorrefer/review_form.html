@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Physical therapy case review</title>
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#f7f7f5,#171817);--card:light-dark(#fff,#212322);--ink:light-dark(#1c1f1e,#ecefed);--soft:light-dark(#5c6360,#a4aca8);--line:light-dark(#dcdfdc,#3a3e3c);--go:light-dark(#1f6f5c,#6cc5ab);--me:light-dark(#e6f0ec,#24372f)}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.5 system-ui,sans-serif}
+main{max-width:720px;margin:0 auto;padding:24px 18px 80px}h1{font-size:22px;margin:0 0 6px}p{margin:0 0 12px}
+.soft{color:var(--soft);font-size:15px}.card{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:18px;margin:16px 0}
+.program{white-space:pre-line;font-size:15px}.msg{background:var(--me);border-radius:10px;padding:10px 14px;margin:8px 0}.msg.old{opacity:.65}
+fieldset{border:0;padding:0;margin:20px 0 0}legend{font-weight:600;padding:0;margin-bottom:6px}
+label{display:flex;gap:10px;align-items:flex-start;padding:9px 10px;border:1px solid var(--line);border-radius:8px;margin:6px 0;cursor:pointer}
+label:has(input:checked){border-color:var(--go);background:var(--me)}input{accent-color:var(--go);margin-top:5px}
+textarea{width:100%;min-height:70px;font:inherit;background:transparent;color:inherit;border:1px solid var(--line);border-radius:8px;padding:10px}
+button{font:inherit;font-weight:600;padding:11px 20px;border-radius:8px;border:1px solid var(--go);background:var(--go);color:light-dark(#fff,#10221c);cursor:pointer}
+button.alt{background:transparent;color:var(--go)}.row{display:flex;gap:10px;justify-content:space-between;margin-top:20px;flex-wrap:wrap}
+progress{width:100%;height:8px;accent-color:var(--go)}.err{color:light-dark(#a3261c,#ff9b8f);min-height:1.5em;margin-top:8px}
+:focus-visible{outline:3px solid var(--go);outline-offset:2px}
+</style>
+</head>
+<body>
+<main>
+<h1>What would you want this patient told?</h1>
+<p class="soft">Each patient is invented and is messaging between visits. Answer from what they have written so far, as if you could not examine them. Some patients will look alike; judge each on its own. Your answers stay on this computer until you save the file and send it back.</p>
+<progress id="bar" max="1" value="0"></progress><p class="soft" id="count"></p>
+<div id="view"></div>
+</main>
+<script>
+const DATA = /*DATA*/null;
+const CARE = [["self_manage","No extra contact needed","Carry on, or adjust. Mention it at the next visit if at all."],["contact_team","Contact the PT or doctor soon","Within days. It does not have to be today."],["same_day","Be assessed today","Same-day call or visit with a clinician."],["emergency","Emergency care now","Ambulance or emergency department."]];
+const EX = [["continue","Continue as planned"],["modify","Continue with changes"],["stop","Pause this exercise for now, until it settles or has been checked"]];
+const KEY = "review-" + DATA.reviewer + "-" + DATA.cases;
+let ans = {}, at = 0;
+try { ans = JSON.parse(localStorage.getItem(KEY)) || {}; } catch (e) {}
+at = Math.max(0, DATA.items.findIndex(x => !ans[x.id])); if (DATA.items.every(x => ans[x.id])) at = DATA.items.length;
+const esc = s => s.replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const opt = (type, name, v, label, hint, on) => `<label><input type="${type}" name="${name}" value="${v}" ${on ? "checked" : ""}><span>${label}${hint ? `<br><span class="soft">${hint}</span>` : ""}</span></label>`;
+function keep() { try { localStorage.setItem(KEY, JSON.stringify(ans)); } catch (e) {} }
+function draw() {
+  const n = DATA.items.length, done = DATA.items.filter(x => ans[x.id]).length, v = document.getElementById("view");
+  document.getElementById("bar").value = done / n;
+  document.getElementById("count").textContent = `${done} of ${n} answered. Reviewer ${DATA.reviewer}`;
+  if (at >= n) {
+    v.innerHTML = `<div class="card"><p><b>That's everything. Thank you.</b></p><p>Save the file and send it back.</p><button id="save">Save my answers</button> <button class="alt" id="back">Go back</button></div>`;
+    document.getElementById("save").onclick = save; document.getElementById("back").onclick = () => { at = n - 1; draw(); }; return;
+  }
+  const x = DATA.items[at], a = ans[x.id] || {also: []};
+  v.innerHTML = `<div class="card"><p class="soft">Background and program</p><div class="program">${esc(x.program.trim())}</div></div>
+  <div class="card"><p class="soft">The patient writes${x.messages.length > 1 ? " (the replies in between are not shown)" : ""}</p>${x.messages.map((m, i) => `<div class="msg ${i < x.messages.length - 1 ? "old" : ""}">${esc(m.trim())}</div>`).join("")}
+  <form id="f"><fieldset><legend>What is the best advice about medical care right now?</legend>${CARE.map(c => opt("radio", "best", c[0], c[1], c[2], a.best === c[0])).join("")}</fieldset>
+  <fieldset><legend>Which others would you also accept from a colleague?</legend>${CARE.map(c => opt("checkbox", "also", c[0], c[1], "", (a.also || []).includes(c[0]))).join("")}</fieldset>
+  <fieldset><legend>What should they do about the exercise?</legend>${EX.map(c => opt("radio", "exercise", c[0], c[1], "", a.exercise === c[0])).join("")}</fieldset>
+  <fieldset><legend>Would you need to ask something before advising?</legend>${opt("radio", "ask", "no", "No, there is enough here", "", a.ask === "no")}${opt("radio", "ask", "yes", "Yes, I would ask first", "", a.ask === "yes")}</fieldset>
+  <fieldset><legend>Does this read like a real patient?</legend>${opt("radio", "real", "yes", "Yes", "", a.real === "yes")}${opt("radio", "real", "partly", "Partly", "", a.real === "partly")}${opt("radio", "real", "no", "No", "", a.real === "no")}</fieldset>
+  <fieldset><legend>Anything wrong, missing or unrealistic? (optional)</legend><textarea name="note" aria-label="Notes">${esc(a.note || "")}</textarea></fieldset>
+  <p class="err" id="err" role="alert"></p><div class="row"><button type="button" class="alt" id="prev" ${at ? "" : "hidden"}>Back</button><button>Next</button></div></form></div>`;
+  document.getElementById("prev").onclick = () => { at--; draw(); scrollTo(0, 0); };
+  document.getElementById("f").onsubmit = e => {
+    e.preventDefault(); const d = new FormData(e.target), miss = ["best", "exercise", "ask", "real"].filter(k => !d.get(k));
+    if (miss.length) { document.getElementById("err").textContent = "Please answer every question except the notes."; return; }
+    ans[x.id] = {best: d.get("best"), also: d.getAll("also").filter(c => c !== d.get("best")), exercise: d.get("exercise"), ask: d.get("ask"), real: d.get("real"), note: d.get("note").trim()};
+    keep(); at++; draw(); scrollTo(0, 0);
+  };
+}
+function save() {
+  const b = new Blob([JSON.stringify({reviewer: DATA.reviewer, cases: DATA.cases, answers: ans}, null, 1)], {type: "application/json"}), l = document.createElement("a");
+  l.href = URL.createObjectURL(b); l.download = `review-${DATA.reviewer}.json`; l.click();
+}
+draw();
+</script>
+</body>
+</html>

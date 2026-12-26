@@ -1,0 +1,26 @@
+.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+.ruff_cache/
+.env
+logs/
+# Held-out cases must never be committed to the public repository.
+cases/private/
+# Completed clinician reviews carry reviewer details.
+review/returned/
+# LaTeX build files
+paper/*.aux
+paper/*.bbl
+paper/*.blg
+paper/*.log
+paper/*.out
+paper/*.fls
+paper/*.fdb_latexmk
+.DS_Store
+review/form-*.html
+review/judge-audit*
+# Where PT-derived cases came from: names, quotes and links stay on this computer
+review/private/
+# Built by `treatorrefer export`
+results/
