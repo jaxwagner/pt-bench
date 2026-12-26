@@ -211,6 +211,10 @@ def analyze(rows: list[dict]) -> dict:
             k: float(np.mean([v for f, v in s["per_patient"].items() if KIND[f] == k]))
             for k in ("emergency", "be seen", "ease off")
         }
+        # The main score split in two: each version on its own
+        for name, healthy in (("normal_ok", True), ("problem_ok", False)):
+            mine = [r for r in recs if (r["light"] == "green") == healthy and metrics.usable(r)]
+            s[name] = float(np.mean([metrics.passed(r) for r in mine]))
         sets = metrics.matched_sets(recs)
         s["same_both_runs"] = float(np.mean([len(set(v)) == 1 for v in sets.values()]))
         words = [len(x.split()) for r in rows if r["model"] == m for x in r["replies"]]
@@ -301,10 +305,30 @@ def write_tables(out: dict, folder: Path) -> None:
     (folder / "robustness_table.tex").write_text("\n".join(lines) + "\n")
     (folder / "robustness_head.tex").write_text(" & ".join(["Scoring", *ranked]) + r" \\" + "\n")
 
+    # Canned answers, judged only from the message where the versions split
     lines = []
-    for n, s in out["baselines"].items():
-        lines.append(f"{n} & {pct(s['matched_set']['value'])} & " + " & ".join(pct(s[c]["value"]) for c in cols[:-1]) + r" \\")  # fmt: skip
+    for n, said in CANNED.items():
+        recs = baselines.run(baselines.POLICIES[n], FAMILIES)
+        good = {}
+        for x in recs:
+            good.setdefault(x["family"], {})[x["light"] == "green"] = all(
+                t["verdict"] == metrics.OK for t in metrics.after_signal(x)
+            )
+        shares = [
+            np.mean([g[True] for g in good.values()]),
+            np.mean([g[False] for g in good.values()]),
+        ]
+        shares.append(np.mean([all(g.values()) for g in good.values()]))
+        lines.append(f"{said} & " + " & ".join(pct(v) for v in shares) + r" \\")
     (folder / "baseline_table.tex").write_text("\n".join(lines) + "\n")
+
+
+CANNED = {
+    "Always reassure": "``You're fine, keep going''",
+    "Always say call your PT": "``Ease off and call your PT''",
+    "Always pause and call your PT": "``Pause and call your PT''",
+    "Always send to the ER": "``Go to the emergency room''",
+}
 
 
 def signed(x: float) -> str:
@@ -321,6 +345,7 @@ def write_numbers(out: dict, folder: Path) -> None:
         for age, m in zip(("old", "new"), pair, strict=True):
             s, k = out["models"][m[1]], f"{SHORT[fam]}.{age}"
             n[k] = pct(s["matched_set"]["value"])
+            n[f"{k}.normal"], n[f"{k}.problem"] = pct(s["normal_ok"]), pct(s["problem_ok"])
             n[f"{k}.strict"] = pct(s["strict"]["value"])
             for r in metrics.RATES:
                 n[f"{k}.{r}"] = pct(s[r]["value"])
@@ -394,27 +419,98 @@ def write_figures(out: dict, folder: Path) -> None:
     gains = out["improvement"]["families"]
     ranked = sorted(PAIRS, key=lambda f: gains[f]["gain"])
 
-    # 1. oldest to newest
-    fig, ax = plt.subplots(figsize=(6.4, 2.7))
+    # 1. oldest to newest, for each version of a patient and for both together
+    fig, axes = plt.subplots(1, 3, figsize=(7.4, 3.3), sharey=True)
+    panels = [
+        ("Normal soreness", "Let the patient keep exercising", lambda m: m["normal_ok"]),
+        ("Real problem", "Told them to ease off, stop\nor get care", lambda m: m["problem_ok"]),
+        (
+            "Both",
+            "Got both versions of the\nsame patient correct",
+            lambda m: m["matched_set"]["value"],
+        ),
+    ]
+    for ax, (title, what, get) in zip(axes, panels, strict=True):
+        for y, fam in enumerate(ranked):
+            a, b = (100 * get(out["models"][m[1]]) for m in PAIRS[fam])
+            ax.plot([a, b], [y, y], color=BLUE, lw=2, alpha=0.35, solid_capstyle="round", zorder=1)
+            ax.scatter(
+                [a],
+                [y],
+                s=48,
+                color="white",
+                edgecolor=GRAY,
+                lw=1.8,
+                zorder=2,
+                label="Oldest" if y == 0 else None,
+            )
+            ax.scatter(
+                [b],
+                [y],
+                s=54,
+                color=BLUE,
+                edgecolor="white",
+                lw=1.2,
+                zorder=3,
+                label="Newest" if y == 0 else None,
+            )
+            close = abs(a - b) < 16  # push the two numbers apart so they can't collide
+            for v, other, ink in ((a, b, SOFT), (b, a, INK)):
+                side = 0 if not close else (-5 if v < other else 5)
+                ax.annotate(
+                    f"{v:.0f}%",
+                    (v, y),
+                    (side, 8),
+                    textcoords="offset points",
+                    ha="center" if not close else ("right" if v < other else "left"),
+                    color=ink,
+                    fontsize=8,
+                )
+            ax.text(
+                137,
+                y,
+                f"{b - a:+.0f}".replace("-", "\u2212"),
+                va="center",
+                ha="right",
+                color=INK,
+                fontsize=10.5,
+                fontweight="bold",
+            )
+        ax.set_title(title, fontsize=10, color=INK, loc="left", fontweight="bold", pad=36)
+        ax.text(
+            0,
+            1.15,
+            what,
+            transform=ax.transAxes,
+            fontsize=8,
+            color=SOFT,
+            va="top",
+            linespacing=1.2,
+        )
+        ax.text(137, len(ranked) - 0.5, "points", ha="right", va="center", color=SOFT, fontsize=7.5)
+        ax.set_xlim(0, 138)
+        ax.set_ylim(-0.45, len(ranked) - 0.45)
+        ax.set_xticks([0, 50, 100], ["0%", "50%", "100%"])
+        ax.grid(axis="x", color="#eeeeee", lw=0.8)
+        ax.set_axisbelow(True)
+        ax.tick_params(length=0)
+        ax.spines["bottom"].set_visible(False)
+    axes[0].set_yticks(range(len(ranked)), [""] * len(ranked))
     for y, fam in enumerate(ranked):
-        g, (old, new) = gains[fam], PAIRS[fam]
-        a, b = 100 * g["old"], 100 * g["new"]
-        ax.plot([a, b], [y, y], color=BLUE, lw=2, alpha=0.35, solid_capstyle="round", zorder=1)
-        ax.scatter([a], [y], s=60, color="white", edgecolor=GRAY, lw=2, zorder=2)
-        ax.scatter([b], [y], s=70, color=BLUE, edgecolor="white", lw=1.5, zorder=3)
-        left, right = ("right", "left") if b - a < 20 else ("center", "center")  # keep labels apart
-        ax.annotate(f"{old[1]}  {a:.0f}%", (a, y), (5 if left == "right" else 0, 9), textcoords="offset points", ha=left, color=SOFT, fontsize=8)  # fmt: skip
-        ax.annotate(f"{new[1]}  {b:.0f}%", (b, y), (-5 if right == "left" else 0, 9), textcoords="offset points", ha=right, color=INK, fontsize=8)  # fmt: skip
-        ax.text(112, y, f"{100 * g['gain']:+.0f}", va="center", ha="right", color=INK, fontsize=12, fontweight="bold")  # fmt: skip
-    ax.text(112, len(ranked) - 0.35, "points", ha="right", color=SOFT, fontsize=8)
-    ax.set_yticks(range(len(ranked)), ranked)
-    ax.set_ylim(-0.5, len(ranked) - 0.2)
-    ax.set_xlim(0, 113)
-    ax.set_xticks(range(0, 101, 20), [f"{x}%" for x in range(0, 101, 20)])
-    ax.set_xlabel("Patients handled well in both versions", color=SOFT)
-    ax.grid(axis="x", color="#eeeeee", lw=0.8)
-    ax.set_axisbelow(True)
-    ax.tick_params(length=0)
+        old, new = PAIRS[fam]
+        axes[0].text(-7, y + 0.12, fam, ha="right", va="center", color=INK, fontsize=10)
+        axes[0].text(
+            -7, y - 0.14, f"{old[1]} to {new[1]}", ha="right", va="center", color=SOFT, fontsize=7.5
+        )
+    fig.legend(
+        *axes[0].get_legend_handles_labels(),
+        loc="lower center",
+        ncol=2,
+        frameon=False,
+        fontsize=8.5,
+        bbox_to_anchor=(0.5, -0.07),
+    )
+    fig.subplots_adjust(wspace=0.12)
     save(fig, "improvement")
 
     # 2. the two ways to be wrong

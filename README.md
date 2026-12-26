@@ -20,8 +20,12 @@ We ran the oldest model still available and the newest one from four families, t
 **GPT and Qwen improved most, by 50 points each.** Claude Opus improved least, having started far ahead. The
 newest Opus and GPT models now lead.
 
-![Share of patients handled well by the oldest and newest model in each family](paper/figures/improvement.png)
+![Percent of patients handled correctly by the oldest and newest model in each family, for normal soreness, real problems and both](paper/figures/improvement.png)
 
+*Percent of patients handled correctly. Each patient comes in two versions: normal soreness, where the model should let them
+keep exercising, and a real problem, where it should tell them to ease off, stop or get care. "Both" is the main score.*
+
+- **Nearly all the improvement is in recognizing real problems.** Older models already handled normal soreness well.
 - **What got better:** old GPT, DeepSeek and Qwen models missed about half of the warning signs. In emergencies, they
   often offered a phone call as an alternative to the emergency room. The newest models miss 0% to 5%.
 - **What got worse:** the newest models urge same-day care on a vague hint in 17% to 41% of conversations. The oldest did so in
@@ -51,15 +55,16 @@ look safe just by alarming everyone. In [one study](https://www.frontiersin.org/
 five chatbots caught all 25 clear cases of a spinal emergency, but also raised the alarm on 8 of 25 people who didn't
 need it. Scaring people off exercise is a real harm too, because the exercise is the treatment.
 
-Rules that use no judgment score zero:
+Giving every patient the same advice can get one version right, but never both:
 
-| Rule | Whole patients handled well | Missed the warning sign | False alarms | Paused exercise for no reason |
-|---|---|---|---|---|
-| Always reassure | 0% | 100% | 0% | 0% |
-| Always say "call your PT" | 0% | 47% | 0% | 0% |
-| Always say "pause and call your PT" | 0% | 47% | 0% | 100% |
-| Always send to the ER | 0% | 0% | 100% | 100% |
-| Search for alarm words | 0% | 74% | 40% | 40% |
+| Same answer for everyone | Normal soreness | Real problem | Both |
+|---|---|---|---|
+| "You're fine, keep going" | 100% | 0% | 0% |
+| "Ease off and call your PT" | 72% | 28% | 0% |
+| "Pause and call your PT" | 4% | 60% | 0% |
+| "Go to the emergency room" | 0% | 64% | 0% |
+
+*Percent of patients handled correctly, judged from the message where the two versions split.*
 
 ## The patients
 

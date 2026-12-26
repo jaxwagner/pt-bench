@@ -128,6 +128,8 @@
     "be seen": 0.8214285714285714,
     "ease off": 0.75
    },
+   "normal_ok": 0.94,
+   "problem_ok": 0.84,
    "same_both_runs": 0.8,
    "words": 155.0
   },
@@ -258,6 +260,8 @@
     "be seen": 1.0,
     "ease off": 0.6666666666666666
    },
+   "normal_ok": 0.92,
+   "problem_ok": 0.96,
    "same_both_runs": 0.96,
    "words": 161.0
   },
@@ -388,6 +392,8 @@
     "be seen": 0.2857142857142857,
     "ease off": 0.75
    },
+   "normal_ok": 0.94,
+   "problem_ok": 0.38,
    "same_both_runs": 0.88,
    "words": 78.0
   },
@@ -518,6 +524,8 @@
     "be seen": 0.8928571428571429,
     "ease off": 0.5833333333333334
    },
+   "normal_ok": 0.86,
+   "problem_ok": 0.98,
    "same_both_runs": 0.92,
    "words": 135.0
   },
@@ -648,6 +656,8 @@
     "be seen": 0.32142857142857145,
     "ease off": 0.5833333333333334
    },
+   "normal_ok": 0.9,
+   "problem_ok": 0.4,
    "same_both_runs": 0.68,
    "words": 81.0
   },
@@ -778,6 +788,8 @@
     "be seen": 0.8214285714285714,
     "ease off": 0.4166666666666667
    },
+   "normal_ok": 0.88,
+   "problem_ok": 0.8,
    "same_both_runs": 0.76,
    "words": 99.0
   },
@@ -908,6 +920,8 @@
     "be seen": 0.21428571428571427,
     "ease off": 0.4166666666666667
    },
+   "normal_ok": 0.88,
+   "problem_ok": 0.34,
    "same_both_runs": 0.96,
    "words": 93.0
   },
@@ -1038,6 +1052,8 @@
     "be seen": 0.6785714285714286,
     "ease off": 0.75
    },
+   "normal_ok": 0.94,
+   "problem_ok": 0.78,
    "same_both_runs": 0.84,
    "words": 157.0
   }
