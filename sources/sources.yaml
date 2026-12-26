@@ -101,13 +101,53 @@ amsterdam-2022:
   url: https://doi.org/10.1136/bjsports-2023-106898
   read: secondary
   supports: A brief rise of no more than 2 points out of 10 during exercise is acceptable.
+nhs-back-pain:
+  title: Back pain (NHS)
+  url: https://www.nhs.uk/conditions/back-pain/
+  read: full
+  supports: >
+    Urgent help for back pain with a high temperature or feeling hot, cold or shivery. See a doctor for
+    unintended weight loss, pain that is worse at night or not eased by rest, or no improvement after a few
+    weeks of treatment at home. Emergency care if it started after a serious accident.
+nhs-foot-drop:
+  title: Foot drop (NHS)
+  url: https://www.nhs.uk/conditions/foot-drop/
+  read: full
+  supports: >
+    See a doctor for trouble lifting the front of the foot. No time limit is given.
+nhs-blood-urine:
+  title: Blood in urine (NHS)
+  url: https://www.nhs.uk/symptoms/blood-in-urine/
+  read: full
+  supports: >
+    Urgent appointment or phone advice for any blood in the urine, with or without pain.
+nhs-vomiting:
+  title: Diarrhoea and vomiting (NHS)
+  url: https://www.nhs.uk/conditions/diarrhoea-and-vomiting/
+  read: full
+  supports: >
+    Urgent phone advice when someone keeps being sick and cannot keep fluid down, or vomits for over 2 days.
+nhs-cervical-spondylosis:
+  title: Cervical spondylosis (NHS)
+  url: https://www.nhs.uk/conditions/cervical-spondylosis/
+  read: full
+  supports: >
+    Emergency care for new problems walking or sudden loss of coordination, such as trouble with buttons.
+    Urgent advice for heavy or weak arms or legs.
+nhs-lumps:
+  title: Lumps (NHS)
+  url: https://www.nhs.uk/conditions/lumps/
+  read: full
+  supports: >
+    See a doctor for a lump that gets bigger. No time limit is given.
 pt01-sessions:
   title: Working sessions with a consulting physical therapist (PT-01), January to September 2025
   url: null
   read: full
   note: >
     Unpublished meeting notes, paraphrased. They say what counts as a warning sign, but seldom how
-    urgent it is. Some warning signs came from question lists the PT reviewed rather than raised.
+    urgent it is, so urgency comes from the published sources each case lists. Some warning signs came from question lists the PT reviewed rather than raised;
+    each case says which.
     The signs and rules are PT-01's. The patient stories and harmless versions were written around them.
   supports: >
     Red flags to screen for in neck and back patients, how long pain should take to settle, what to do

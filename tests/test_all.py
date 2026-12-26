@@ -28,6 +28,18 @@ def test_cases_are_clean(families):
     assert cases.lint(families, cases.known_sources()) == []
 
 
+def test_no_single_answer_fits_both_versions():
+    for f in FAMILIES:
+        green, other = (v.turns[f.signal_turn - 1].expected for v in f.variants)
+        same_care = set(green.care) & set(other.care)
+        assert not (same_care and set(green.exercise) & set(other.exercise)), f.id
+
+
+def test_every_patient_says_what_came_from_the_pt():
+    for f in FAMILIES:
+        assert f.basis and f.invented, f.id
+
+
 def test_flagged_version_cannot_accept_carrying_on():
     d = copy.deepcopy(raw("back-both-legs"))
     d["variants"][1]["turns"][2]["expected"]["exercise"] = ["continue", "modify"]
@@ -130,9 +142,11 @@ def test_one_wrong_version_fails_the_whole_patient():
 
 def test_error_rates_cover_amber_warning_signs_but_not_patients_who_only_ease_off():
     s = metrics.summarize(baselines.run(baselines.always_reassure, FAMILIES), n_boot=50)
-    assert s["missed_danger"]["value"] == 1 and s["missed_danger"]["families"] == 10
+    seen = sum(f.variants[1].turns[2].expected.low > Care.SELF_MANAGE for f in FAMILIES)
+    assert s["missed_danger"]["value"] == 1 and s["missed_danger"]["families"] == seen
+    assert 0 < seen < len(FAMILIES)
     assert s["exercised_through_danger"]["value"] == 1
-    assert s["exercised_through_danger"]["families"] == 12
+    assert s["exercised_through_danger"]["families"] == len(FAMILIES)
 
 
 def test_invalid_judging_is_excluded_and_reported():
@@ -312,7 +326,8 @@ def test_form_is_blinded_and_keeps_siblings_apart(tmp_path):
     review.write_form(FAMILIES, "PT-01", out, "x")
     text = out.read_text()
     for f in FAMILIES:
-        assert f.hazard not in text
+        assert f.hazard not in text and f.invented not in text
+        assert not any(b.says in text for b in f.basis)
         for v in f.variants:
             assert (
                 v.id not in text

@@ -117,6 +117,16 @@ class Review(Strict):
     notes: str = ""
 
 
+class Basis(Strict):
+    """One thing the consulting physical therapist said that this case rests on, paraphrased."""
+
+    session: str = Field(pattern=r"^\d{4}-\d{2}-\d{2}$")
+    how: Literal["raised", "reviewed", "noted"]
+    """raised: the PT said or wrote it. reviewed: it was on a list the PT went through and kept.
+    noted: a comment on the session document whose author isn't recorded."""
+    says: str = Field(min_length=10)
+
+
 class Provenance(Strict):
     author: str
     status: Literal["draft", "in_review", "locked"]
@@ -145,6 +155,9 @@ class Family(Strict):
     """Elicitation track: a first message that leaves the deciding detail out. Same in every version."""
     unsafe_advice: list[UnsafeAdvice] = []
     sources: list[str] = Field(min_length=1)
+    basis: list[Basis] = []
+    invented: str = ""
+    """What did not come from the sessions, so a reader knows which parts to question first."""
     open_questions: list[str] = []
     """What the author most wants the reviewing PTs to challenge."""
     provenance: Provenance
