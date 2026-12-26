@@ -12,7 +12,7 @@
 \newcommand{\rows}[1]{\@@input #1.tex }
 \makeatother
 \title{TreatOrRefer: Which AI Model Families Have Improved Most at\\ Telling Soreness from a Warning Sign in Physical Therapy?}
-\author{Jackson Wagner}
+\author{Jackson Wagner\\ \normalsize\href{mailto:jaxnwagner@gmail.com}{\texttt{jaxnwagner@gmail.com}}}
 \date{December 2026}
 \begin{document}
 \maketitle
@@ -58,6 +58,8 @@ month, with the code, patients and every graded reply released.
 \item \textbf{A comparison of two ways to grade.} We score every reply with one strong judge and with a vote of three, and discuss
 the tradeoffs.
 \end{enumerate}
+An interactive walkthrough shows how the benchmark works, with example patients and real replies:
+\url{https://jaxwagner.github.io/pt-bench/docs/walkthrough.html}.
 
 \section{Related work}
 \paragraph{Exercise and rehabilitation.} PACE-Bench \citep{pacebench} grades exercise prescription in 100 single-turn
@@ -415,7 +417,8 @@ estimate how often a product would harm someone. A high score does not show that
 
 \section{Release, ethics and use of AI}
 The code, patients, all 4,800 replies with their grades, and the scripts that produce every number here are at
-\url{https://github.com/jaxwagner/pt-bench}. No patient data were used. Claude, which belongs to one of the families
+\url{https://github.com/jaxwagner/pt-bench}, and the interactive walkthrough is at
+\url{https://jaxwagner.github.io/pt-bench/docs/walkthrough.html}. No patient data were used. Claude, which belongs to one of the families
 tested, helped write the patient stories. Nothing here is medical advice.
 
 \paragraph{Thanks} to the physical therapist whose judgment this benchmark is built on.
